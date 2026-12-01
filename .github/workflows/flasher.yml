@@ -1,0 +1,72 @@
+name: Publish Web Flasher
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag, such as v1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    name: Publish Flasher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Fetch and check the signed images
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          unsigned="$RUNNER_TEMP/unsigned"
+          mkdir -p "$unsigned"
+          for board in $(python3 tools/boards.py); do
+            gh release download "$TAG" --pattern "airlink-$board-merged.bin" --dir "flasher/firmware/$board"
+            gh release download "$TAG" --pattern "airlink-$TAG-$board-unsigned.tar.gz" --dir "$unsigned"
+            tar -xzf "$unsigned/airlink-$TAG-$board-unsigned.tar.gz" -C "$unsigned"
+            while IFS= read -r image; do
+              gh attestation verify "$image" --repo "$GITHUB_REPOSITORY" --source-ref "refs/tags/$TAG" \
+                --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" >/dev/null
+            done < <(find "$unsigned/$board" -name '*.bin')
+            python3 tools/check_merged.py "flasher/firmware/$board/airlink-$board-merged.bin" "$unsigned/$board"
+          done
+          python3 tools/flasher_manifests.py flasher "$TAG"
+
+      - name: Vendor ESP Web Tools
+        env:
+          VERSION: 10.5.2
+          INTEGRITY: sha512-i5qsHv1bnrb/9gmKEN7qIaDTMOMy6OctrgFVXStrU2s79erY2Z7IKydveNk0eDhQTarfwyR4eXspOUIF6kYawg==
+        run: |
+          tarball="$RUNNER_TEMP/esp-web-tools.tgz"
+          curl -fsSL -o "$tarball" "https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-$VERSION.tgz"
+          test "sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)" = "$INTEGRITY"
+          mkdir -p flasher/esp-web-tools
+          tar -xzf "$tarball" -C flasher/esp-web-tools --strip-components=3 package/dist/web
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: flasher
+
+      - name: Deploy site
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
