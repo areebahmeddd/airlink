@@ -4,7 +4,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [1.0.0] - 2026-11-08
 
-The first release, v1.0.0: a relay node for the Airhop mesh, with a LoRa link between nodes.
+The first release: a relay node for the Airhop mesh, with a LoRa trunk between nodes.
 
 ### Added
 

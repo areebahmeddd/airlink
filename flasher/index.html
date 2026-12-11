@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Airlink web flasher</title>
   <meta name="description"
-    content="Install Airlink, a relay node for airhop, bitchat-ios and bitchat-android, on an ESP32 board from the browser.">
+    content="Install Airlink, a relay node for Airhop and bitchat, on an ESP32 board from the browser.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script type="module" src="esp-web-tools/install-button.js"></script>
   <style>
@@ -92,16 +92,15 @@
 <body>
   <main>
     <h1>Airlink</h1>
-    <p>A relay node for <a href="https://github.com/areebahmeddd/airhop">Airhop</a>,
-      <a href="https://github.com/permissionlesstech/bitchat">bitchat-ios</a> and
-      <a href="https://github.com/permissionlesstech/bitchat-android">bitchat-android</a>, installed from your browser.
+    <p>A relay node for <a href="https://github.com/areebahmeddd/airhop">Airhop</a> and
+      <a href="https://github.com/permissionlesstech/bitchat">bitchat</a>, installed from your browser.
       You need Chrome or Edge on a desktop and a USB data cable.
     </p>
 
     <h2>Before installing</h2>
     <div class="notice">
       <p><strong>This installs a release image, and its first boot is permanent.</strong> It turns on Secure Boot and
-        flash encryption for good: the board then runs only images signed by this project, updates only over the air
+        flash encryption for good: the board then runs only images signed by this project, and updates only over the air
         from another Airlink node of the same board in Bluetooth range.</p>
       <p>Keep it powered through that boot, which can take a minute. To keep a board you can reflash over USB, build
         the development image from <a href="https://github.com/areebahmeddd/airlink#building-and-testing">the

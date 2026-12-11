@@ -4,9 +4,9 @@
 
 ## What You're Working In
 
-**Airlink** is Airhop's relay firmware, in C on ESP-IDF. It turns an ESP32-S3 or ESP32-C6 board into a fixed relay node for the [Airhop](https://github.com/areebahmeddd/airhop) app, bitchat-ios and bitchat-android. It relays their Bluetooth packets unchanged, keeps recent public messages for gossip sync, holds end-to-end encrypted courier mail, updates itself from neighboring nodes, and on boards with an SX1262 carries text between nodes over a LoRa trunk.
+**Airlink** is Airhop's relay firmware, in C on ESP-IDF. It turns an ESP32-S3 or ESP32-C6 board into a fixed relay node for the [Airhop](https://github.com/areebahmeddd/airhop) and [bitchat](https://github.com/permissionlesstech/bitchat) apps. It relays their Bluetooth packets unchanged, keeps recent public messages for gossip sync, holds end-to-end encrypted courier mail, updates itself from neighboring nodes, and on boards with an SX1262 carries text between nodes over a LoRa trunk.
 
-Airhop's `docs/spec/PROTOCOLS.md` is the specification the node implements. Where it is silent or the clients differ, bitchat-ios is the reference; bitchat-android is not authoritative. None of them is part of this repository: read them in their own checkouts, then write the conclusion in words. Shipped code and docs never cite another repository's file paths, pull requests or issue numbers.
+Airhop's `docs/spec/PROTOCOLS.md` is the specification the node implements. Where it is silent, bitchat is the reference. Neither is part of this repository: read them in their own checkouts, then write the conclusion in words. Shipped code and docs never cite bitchat's file paths, pull requests or issue numbers.
 
 ## Read Before You Write Code
 
@@ -19,26 +19,26 @@ Then the document for the subsystem you are about to touch: [`LORA.md`](docs/LOR
 
 ## Where Things Live
 
-| Thing                                                                                       | Location                                   |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Wire format: frames, payloads, announces, sync, courier, OTA manifests                      | `components/ah_proto/`                     |
-| Ed25519, X25519, ChaCha20-Poly1305, SHA-256, randomness                                     | `components/ah_crypto/`                    |
-| Noise XX                                                                                    | `components/ah_noise/`                     |
-| The node: relaying, dedup, clock, peers, links, sync, mailbox, DMs                          | `components/ah_mesh/`                      |
-| What may cross the LoRa trunk                                                               | `components/ah_mesh/src/ah_trunk_policy.c` |
-| The LoRa trunk (pure) and its region profiles                                               | `components/ah_lora/core/`                 |
-| The SX1262 driver and the LoRa task                                                         | `components/ah_lora/esp/`                  |
-| The Bluetooth transport (NimBLE)                                                            | `components/ah_ble/`                       |
-| Board wiring, the display and its status screen                                             | `components/ah_board/`                     |
-| Boot, the mesh task, settings, mailbox storage, OTA, the console, Kconfig                   | `main/`                                    |
-| Build configuration: shared, per target, per board, per profile                             | `sdkconfig.defaults*`, `config/`           |
-| Flash layouts                                                                               | `partitions-*.csv`                         |
-| Host tests and simulations, fuzz harnesses, on-device tests                                 | `test/host/`, `test/fuzz/`, `test/device/` |
-| Test vectors: bitchat-ios's packets, Airhop's courier fixtures, the spec generator's output | `test/vectors/`                            |
-| The board list, release signing, OTA and flasher manifests, vector generators, size gate    | `tools/`                                   |
-| The checks, as CI runs them                                                                 | `scripts/`                                 |
-| The pinned build image                                                                      | `docker/`                                  |
-| The web flasher                                                                             | `flasher/`                                 |
+| Thing                                                                                    | Location                                   |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Wire format: frames, payloads, announces, sync, courier, OTA manifests                   | `components/ah_proto/`                     |
+| Ed25519, X25519, ChaCha20-Poly1305, SHA-256, randomness                                  | `components/ah_crypto/`                    |
+| Noise XX                                                                                 | `components/ah_noise/`                     |
+| The node: relaying, dedup, clock, peers, links, sync, mailbox, DMs                       | `components/ah_mesh/`                      |
+| What may cross the LoRa trunk                                                            | `components/ah_mesh/src/ah_trunk_policy.c` |
+| The LoRa trunk (pure) and its region profiles                                            | `components/ah_lora/core/`                 |
+| The SX1262 driver and the LoRa task                                                      | `components/ah_lora/esp/`                  |
+| The Bluetooth transport (NimBLE)                                                         | `components/ah_ble/`                       |
+| Board wiring, the display and its status screen                                          | `components/ah_board/`                     |
+| Boot, the mesh task, settings, mailbox storage, OTA, the console, Kconfig                | `main/`                                    |
+| Build configuration: shared, per target, per board, per profile                          | `sdkconfig.defaults*`, `config/`           |
+| Flash layouts                                                                            | `partitions-*.csv`                         |
+| Host tests and simulations, fuzz harnesses, on-device tests                              | `test/host/`, `test/fuzz/`, `test/device/` |
+| Test vectors: bitchat's packets, Airhop's courier fixtures, the spec generator's output  | `test/vectors/`                            |
+| The board list, release signing, OTA and flasher manifests, vector generators, size gate | `tools/`                                   |
+| The checks, as CI runs them                                                              | `scripts/`                                 |
+| The pinned build image                                                                   | `docker/`                                  |
+| The web flasher                                                                          | `flasher/`                                 |
 
 ## Rules Every Agent Must Follow
 
@@ -49,7 +49,7 @@ Then the document for the subsystem you are about to touch: [`LORA.md`](docs/LOR
 - Relay firmware owns only what Airhop's PROTOCOLS section 3 reserves for it: packet types `0xA0` to `0xA3` (OTA, link-local) and announce TLVs `0xB0` (firmware version) and `0xB1` (relay role). The node never emits TLV `0x04`, so it never lists the phones beside it.
 - Unknown types are relayed, never dropped for being unknown.
 - The LoRa trunk frame (version 1) is between nodes only, and every frame is tagged for the nodes it is for, under a key each pair of nodes shares ([`LORA.md`](docs/LORA.md)). A change to its layout bumps its version.
-- A protocol change ships only after the hardware runbook's exchanges across Airhop, bitchat-ios and bitchat-android ([`TESTING.md`](docs/TESTING.md)).
+- A protocol change ships only after the hardware runbook's exchanges across Airhop and bitchat ([`TESTING.md`](docs/TESTING.md)).
 
 ### Layering
 
@@ -88,7 +88,7 @@ Each of these fails CI rather than drifting quietly, so a change to one is delib
 
 ## C Conventions
 
-- Formatted by astyle with ESP-IDF's rules (pre-commit), 120 columns. Warnings are errors on first-party code (`cmake/ah_component.cmake`).
+- Formatted by astyle with ESP-IDF's rules (pre-commit), lines kept to 120 columns. Warnings are errors on first-party code (`cmake/ah_component.cmake`).
 - Public symbols take the component's prefix (`ah_node_`, `ah_trunk_`), macros `AH_`, types end in `_t`. File-local functions and data are `static`, file-local data `s_`.
 - A file is named after its primary export; a header guards with `#pragma once` and exposes only what callers use.
 - One concern per module. `ah_node.c` and its `ah_node_*.c` siblings share `ah_node_priv.h`, which no other file includes.

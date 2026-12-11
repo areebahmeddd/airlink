@@ -30,13 +30,13 @@ With ESP-IDF v6.1.1 installed locally, `scripts/build.sh heltec_v4 dev flash mon
 
 Keep the change to one concern, and follow the file's existing conventions before introducing your own. Protocol logic belongs in the pure C core (`ah_proto`, `ah_crypto`, `ah_noise`, `ah_mesh`, `ah_lora/core`), with tests, before any ESP-IDF code uses it.
 
-A protocol change (anything a phone sends, reads or relays) is checked against Airhop's `docs/spec/PROTOCOLS.md` and against what bitchat-ios does, and needs a real exchange between an Airhop phone, a bitchat-ios phone and a bitchat-android phone through a node before it ships. Adding a board follows [`docs/BOARDS.md`](docs/BOARDS.md), "Adding a Board".
+A protocol change (anything a phone sends, reads or relays) is checked against Airhop's `docs/spec/PROTOCOLS.md` and against what bitchat does, and needs a real exchange between Airhop and bitchat phones through a node before it ships. Adding a board follows [`docs/BOARDS.md`](docs/BOARDS.md), "Adding a Board".
 
 ## 4. Test
 
 A change to the core comes with host tests, and a bug fix comes with a test that fails without the fix. Beyond that:
 
-- **Wire contracts** pin literal bytes from a spec or from bitchat-ios, not a round trip through the code under test. `test/vectors/` is the pattern.
+- **Wire contracts** pin literal bytes from a spec or from bitchat, not a round trip through the code under test. `test/vectors/` is the pattern.
 - **A new parser** gets a fuzz harness beside the others in `test/fuzz/`, which `scripts/fuzz-smoke.sh` runs.
 - **Anything that touches a radio** is tested on boards, using the runbook in [`docs/TESTING.md`](docs/TESTING.md). Say in the pull request which boards and phones you used.
 
