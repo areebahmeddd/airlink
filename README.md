@@ -9,11 +9,11 @@
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/areebahmeddd/airlink"><img src="https://api.securityscorecards.dev/projects/github.com/areebahmeddd/airlink/badge?style=flat-square" alt="OpenSSF Scorecard" /></a>
 </p>
 
-Relay node firmware for [Airhop](https://github.com/areebahmeddd/airhop), [bitchat-ios](https://github.com/permissionlesstech/bitchat) and [bitchat-android](https://github.com/permissionlesstech/bitchat-android). It turns an ESP32 board into a fixed node in a Bluetooth mesh of phones and forwards their packets unchanged and unread, so two phones out of each other's range still reach each other. A board with an SX1262 LoRa radio also links to another node kilometers away, with no phone in between.
+Relay node firmware for [Airhop](https://github.com/areebahmeddd/airhop) and [bitchat](https://github.com/permissionlesstech/bitchat). It turns an ESP32 board into a fixed node in a Bluetooth mesh of phones and forwards their packets unchanged and unread, so two phones out of each other's range still reach each other. A board with an SX1262 LoRa radio also links to another node kilometers away, with no phone in between.
 
 It implements the bitchat protocol as Airhop's specification defines it ([docs/PROTOCOL.md](docs/PROTOCOL.md)). It cannot read the messages it carries, holds no key but its own, and does not advertise which phones are near it.
 
-Read the [Airlink whitepaper](https://github.com/areebahmeddd/airhop/blob/main/docs/paper/airlink/airlink-whitepaper.pdf) for the full design.
+Read the [Airlink whitepaper](https://areeb.dev/airlink-whitepaper.pdf) for the full design.
 
 ## What It Does
 
@@ -24,7 +24,7 @@ Read the [Airlink whitepaper](https://github.com/areebahmeddd/airhop/blob/main/d
 | Catch-up   | Keeps recent public, location channel, group and board messages, and sends a phone what it missed while away                                                                                                                             |
 | Mailbox    | Holds end-to-end encrypted mail for a phone that is away, across reboots, and hands it over once that phone proves who it is                                                                                                             |
 | Updates    | Takes a newer firmware image from a neighboring node, signed with the fleet's key, and keeps the old one until the new one runs ([docs/OTA.md](docs/OTA.md))                                                                             |
-| In the app | Airhop lists the node as equipment, with a radio tower icon and no Message or Send ecash action; a bitchat user who messages it gets a reply saying it is a relay                                                                        |
+| In the app | Airhop lists the node as equipment, with a radio tower icon and no Message or Send ecash action. A bitchat user who messages it gets a reply saying it is a relay                                                                        |
 
 ## Boards
 
@@ -69,7 +69,7 @@ With ESP-IDF v6.1.1 installed locally, `scripts/build.sh heltec_v4 dev flash mon
 
 ## Documentation
 
-| Document                                  | What it covers                                                               |
+| Document                                  | Description                                                                  |
 | ----------------------------------------- | ---------------------------------------------------------------------------- |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md)   | The layers, the tasks, how a packet moves through the node and what persists |
 | [PROTOCOL.md](docs/PROTOCOL.md)           | Each protocol rule the node follows, where it is implemented and its test    |
@@ -79,13 +79,16 @@ With ESP-IDF v6.1.1 installed locally, `scripts/build.sh heltec_v4 dev flash mon
 | [MEMORY.md](docs/MEMORY.md)               | Flash layout, flash wear and the RAM tables per board                        |
 | [TESTING.md](docs/TESTING.md)             | The host checks, the on-device tests and the hardware test plan              |
 | [RELEASE.md](docs/RELEASE.md)             | Cutting a release, the two signing keys and what a release image burns in    |
+| [CHANGELOG.md](CHANGELOG.md)              | What each release shipped                                                    |
 | [DESIGN-REVIEW.md](docs/DESIGN-REVIEW.md) | What review found, the decisions taken and the risks kept on purpose         |
 | [CONTRIBUTING.md](CONTRIBUTING.md)        | Setting up, testing, commits and pull requests                               |
 | [AGENTS.md](AGENTS.md)                    | The rules and conventions for changing the code                              |
+| [SECURITY.md](SECURITY.md)                | Security policy and vulnerability reporting                                  |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)  | Community standards and expectations                                         |
 
 ## Acknowledgments
 
 - Forked from [Bitle](https://github.com/bitleproject/bitle) by Mark Soares, with the LoRa trunk frame, its reliability state machine and the Heltec V3 support by [callebtc](https://github.com/callebtc), which this builds on.
-- [bitchat](https://github.com/permissionlesstech/bitchat), public domain: the protocol, and the vectors the codec is tested against.
+- [bitchat](https://github.com/permissionlesstech/bitchat), public domain: the protocol, and the recorded packets the codec is tested against.
 - [Monocypher](https://monocypher.org) and [miniz](https://github.com/richgel999/miniz), vendored with their licenses.
 - The [Meshtastic](https://meshtastic.org) board variants, for cross-checking pin maps and the Heltec V4 front end.

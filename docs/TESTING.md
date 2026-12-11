@@ -6,14 +6,14 @@ The protocol core is plain C with no ESP-IDF dependency, so most of the firmware
 
 Each runs in the tools image (`scripts/docker.sh '<command>'`); `scripts/check.sh`, run from the host, runs all of them but coverage, as CI does.
 
-| Check                      | Command                                                                                                | What it covers                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests and simulations | `cmake -S test/host -B build-host -G Ninja && cmake --build build-host && ctest --test-dir build-host` | Every rule in [PROTOCOL.md](PROTOCOL.md), the LoRa trunk between simulated radios, multi-node meshes of simulated phones and nodes, under ASan and UBSan             |
-| Spec vectors               | `python3 tools/vectors/gen_spec_vectors.py test/vectors/spec-vectors.json`                             | Packets and DEFLATE streams written from Airhop's PROTOCOLS.md and RFC 1951 alone, sharing no code with the firmware; bitchat-ios's recorded vectors sit beside them |
-| Fuzzing                    | `scripts/fuzz-smoke.sh` (`FUZZ_SECONDS=3600` before a release)                                         | libFuzzer over the frame codec, every payload parser, Noise reads, a GCS round trip, the node's receive path and the trunk                                           |
-| Static analysis            | `scripts/static-analysis.sh`                                                                           | clang-tidy's analyzer, bug-prone and CERT C checks over the core; cppcheck over every component and `main/`                                                          |
-| Coverage                   | `scripts/coverage.sh`                                                                                  | Line and branch coverage of the core by the host tests                                                                                                               |
-| Size gate                  | `scripts/size-gate.sh <board>` after a dev build                                                       | Image and static RAM against `test/size-baseline.json`                                                                                                               |
+| Check                      | Command                                                                                                | What it covers                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests and simulations | `cmake -S test/host -B build-host -G Ninja && cmake --build build-host && ctest --test-dir build-host` | Every rule in [PROTOCOL.md](PROTOCOL.md), the LoRa trunk between simulated radios, multi-node meshes of simulated phones and nodes, under ASan and UBSan         |
+| Spec vectors               | `python3 tools/vectors/gen_spec_vectors.py test/vectors/spec-vectors.json`                             | Packets and DEFLATE streams written from Airhop's PROTOCOLS.md and RFC 1951 alone, sharing no code with the firmware; bitchat's recorded vectors sit beside them |
+| Fuzzing                    | `scripts/fuzz-smoke.sh` (`FUZZ_SECONDS=3600` before a release)                                         | libFuzzer over the frame codec, every payload parser, Noise reads, a GCS round trip, the node's receive path and the trunk                                       |
+| Static analysis            | `scripts/static-analysis.sh`                                                                           | clang-tidy's analyzer, bug-prone and CERT C checks over the core; cppcheck over every component and `main/`                                                      |
+| Coverage                   | `scripts/coverage.sh`                                                                                  | Line and branch coverage of the core by the host tests                                                                                                           |
+| Size gate                  | `scripts/size-gate.sh <board>` after a dev build                                                       | Image and static RAM against `test/size-baseline.json`                                                                                                           |
 
 CI adds CodeQL over the host-built C, the Python tools and the workflows, and OpenSSF Scorecard over the repository's practices.
 
@@ -36,7 +36,7 @@ Scenarios S1 to S17 confirm the protocol with real boards and real phones, each 
 
 - Three tier-1 boards of one kind (Heltec V4, V4-R8 or V3; read the V4's chip marking, ESP32-S3R2 or ESP32-S3R8, and build the matching image), with antennas for the region's band: S4 uses two, and S13's LoRa tests three.
 - Two tier-2 boards (ESP32-C6-DevKitC-1 or XIAO ESP32-C6).
-- Four phones: Airhop on iOS, Airhop on Android, bitchat-ios, bitchat-android. Record each app's version.
+- Four phones: Airhop and bitchat, each on iOS and on Android. Record each app's version.
 - A computer with ESP-IDF v6.1.1 (or the tools image), a serial terminal at 115200 baud, and USB cables.
 - For S16: a power profiler (a Nordic PPK2 or similar) in series with the battery.
 - For S8 and S14 (optional, recommended): a Bluetooth LE sniffer (an nRF52840 dongle with nRF Sniffer for Bluetooth LE in Wireshark) to count packets on the air.
@@ -79,9 +79,9 @@ Record each board's `status`: firmware version, board, peer ID, region. Keep the
 
 Pass: mutual discovery within one announce interval plus 5 s (about 35 s); the node shown as equipment; public message under 2 s; DM handshake and first message under 5 s; receipts return.
 
-#### S2 and S3. Airhop with bitchat-ios, and with bitchat-android, Through the Node
+#### S2 and S3. Airhop and bitchat Through the Node
 
-As S1 with one Airhop phone and one bitchat phone. Add: send a location-channel message (Airhop's `0x51`) from Airhop; bitchat cannot show it, but a second Airhop phone placed with the bitchat phone must receive it unchanged.
+As S1 with one Airhop phone and one bitchat phone, bitchat on iOS for S2 and on Android for S3. Add: send a location-channel message (Airhop's `0x51`) from Airhop; bitchat cannot show it, but a second Airhop phone placed with the bitchat phone must receive it unchanged.
 
 Pass: public messages and DMs both ways; `0x51` relayed through unchanged.
 

@@ -17,7 +17,7 @@ Two tables, chosen by the board (`partitions-8mb.csv`, `partitions-4mb.csv`). Th
 | `mailbox`  | `0x620000`, 1.8 MiB | `0x320000`, 832 KiB | Courier envelopes, an NVS partition of its own                                                                                                          |
 | `coredump` | `0x7f0000`, 64 KiB  | `0x3f0000`, 64 KiB  | The last crash, read with the console's `crash`; encrypted on a release build, since task stacks can hold session keys                                  |
 
-Each app slot leaves the image room to grow several times over; `test/size-baseline.json` records the current sizes, and CI holds every change to them. The Heltec V4's 16 MiB of flash takes the 8 MiB layout, so its upper 8 MiB is unused.
+The 8 MiB layout's app slots leave the image room to grow several times over, the 4 MiB layout's far less; `test/size-baseline.json` records each board's sizes, and CI holds every change to them. The Heltec V4's 16 MiB of flash takes the 8 MiB layout, so its upper 8 MiB is unused.
 
 In a release build both NVS partitions are encrypted with keys the node generates on its first boot into `nvs_keys`, which flash encryption covers (`CONFIG_NVS_SEC_KEY_PROTECT_USING_FLASH_ENC`). The HMAC scheme is not used: its eFuse key must be burned before Secure Boot disables read protection on first boot, and a board flashed from the browser has no step for that.
 
