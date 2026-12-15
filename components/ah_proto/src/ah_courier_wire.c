@@ -74,7 +74,7 @@ size_t ah_envelope_encode(const ah_envelope_t *env, uint8_t *out, size_t cap)
     size_t off = ah_tlv16_put(out, cap, 0, AH_COURIER_TLV_TAG, env->tag, AH_COURIER_TAG_LEN);
     off = ah_tlv16_put(out, cap, off, AH_COURIER_TLV_EXPIRY, expiry, sizeof(expiry));
     off = ah_tlv16_put(out, cap, off, AH_COURIER_TLV_CIPHERTEXT, env->ciphertext, env->ciphertext_len);
-    // Omitted at 1 and for a v1 seal, as bitchat-ios omits them.
+    // Omitted at 1 and for a v1 seal, as the phones omit them.
     if (env->copies > 1u) {
         off = ah_tlv16_put(out, cap, off, AH_COURIER_TLV_COPIES, &env->copies, 1u);
     }

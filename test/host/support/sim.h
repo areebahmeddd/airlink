@@ -122,9 +122,9 @@ uint64_t sim_wall(const sim_world_t *w);
 
 // ---- frames a phone builds ----
 
-// A signed v1 announce from a peer, as bitchat-ios sends one, TTL 7.
+// A signed v1 announce from a peer, as a phone sends one, TTL 7.
 size_t sim_announce(const sim_peer_t *p, uint64_t ts_ms, uint8_t *out, size_t cap);
-// A signed v1 frame of `type` carrying `text`, as bitchat-ios sends a public message.
+// A signed v1 frame of `type` carrying `text`, as a phone sends a public message.
 size_t sim_message(const sim_peer_t *p, uint8_t type, const char *text, uint8_t ttl, uint64_t ts_ms, uint8_t *out,
                    size_t cap);
 // Any frame from a peer: encode v2, sign when asked.

@@ -18,7 +18,7 @@
 // the rest.
 bool ah_voice_valid(size_t len);
 
-// Whether a VideoBurstPacket passes every rule a bitchat decoder holds it to
+// Whether a VideoBurstPacket passes every rule a phone's decoder holds it to
 // (LIVE_VIDEO_V1): kind-specific lengths, START bounds, DATA entries, PARITY
 // shard counts, at most 352 bytes.
 bool ah_video_valid(const uint8_t *payload, size_t len);

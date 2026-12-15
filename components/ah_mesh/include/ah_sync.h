@@ -10,7 +10,7 @@
 // out first. Only packets this node accepted are kept: verified announces,
 // public messages verified against their author's announce, board posts whose
 // own signature verified, and group messages as they arrive (they are sealed;
-// nobody outside the group can check them, bitchat-ios included).
+// nobody outside the group can check them).
 #pragma once
 
 #include <stdbool.h>

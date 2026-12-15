@@ -9,7 +9,7 @@
 #include "ah_gcs.h"
 #include "ah_mesh_ids.h"
 
-// Values a decoded peer filter may hold: bitchat-ios refuses data past 1024
+// Values a decoded peer filter may hold: the phones refuse data past 1024
 // bytes, and at the P of 7 every sender uses, a value costs at least 8 bits.
 #define DECODE_VALUES 1024u
 
@@ -331,7 +331,7 @@ void ah_sync_undecline(ah_sync_t *sync, const uint8_t sender[AH_PEER_ID_LEN])
 void ah_sync_purge_sender(ah_sync_t *sync, const uint8_t sender[AH_PEER_ID_LEN])
 {
     // Their presence goes; what they said stays, which is what a node holds
-    // history for (bitchat-ios purges it too, after 60 s of silence).
+    // history for (the phones purge it too, after 60 s of silence).
     const uint64_t key = ah_peer_key(sender);
     ah_sync_store_t *s = &sync->stores[AH_STORE_ANNOUNCE];
     for (uint16_t i = 0; i < s->count; ++i) {

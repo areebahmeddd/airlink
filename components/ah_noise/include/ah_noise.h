@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// Noise_XX_25519_ChaChaPoly_SHA256 (Noise rev 34), as bitchat-ios runs it:
+// Noise_XX_25519_ChaChaPoly_SHA256 (Noise rev 34), as the phones run it:
 // empty prologue, empty handshake payloads, and transport messages framed as
 // [nonce u32 BE][ciphertext + tag] so they decrypt out of order behind a
 // 1024-nonce replay window (PROTOCOLS section 7).

@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // Whether a packet goes further, at what TTL and after how much jitter: the
-// phones' relay policy (PROTOCOLS section 4, bitchat-ios RelayController,
-// Airhop flood-router), so a node keeps the mesh balanced rather than flooding
-// harder than the phones around it.
+// phones' relay policy (PROTOCOLS section 4, Airhop's flood router), so a node
+// floods no harder than the phones around it.
 #pragma once
 
 #include <stdbool.h>

@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The courier mailbox (PROTOCOLS section 6, bitchat-ios CourierStore): sealed
-// envelopes a phone left for someone the mesh cannot reach now, carried until
-// the recipient comes by. The node can never open them.
+// The courier mailbox (PROTOCOLS section 6): sealed envelopes a phone left for
+// someone the mesh cannot reach now, carried until the recipient comes by. The
+// node can never open them.
 //
 // Bounded per depositor and in total, and refused past either, never pushing
-// out mail already taken, as Airhop and bitchat-ios treat depositors who are
-// not favorites (the only kind a node has): a crowd of fresh identities can
-// fill it but never empty it, and no depositor rewrites its flash in a loop.
-// Held in RAM with the flash copy written behind it, so a power cut mid-write
-// loses at most the envelope being written (the store's own record format
-// makes that hold). Every envelope that leaves, delivered or expired, is
-// reported to the `gone` callback, so the flash copy never outlives it.
+// out mail already taken, as Airhop treats depositors who are not favorites
+// (the only kind a node has): a crowd of fresh identities can fill it but never
+// empty it, and no depositor rewrites its flash in a loop. Held in RAM with the
+// flash copy written behind it, so a power cut mid-write loses at most the
+// envelope being written (the store's own record format makes that hold). Every
+// envelope that leaves, delivered or expired, is reported to the `gone`
+// callback, so the flash copy never outlives it.
 #pragma once
 
 #include <stdbool.h>

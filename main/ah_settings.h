@@ -16,7 +16,7 @@
 #include "ah_node.h"
 
 // The longest nickname the node takes: the core's own bound, which keeps the
-// announce under 100 bytes, where bitchat-ios starts compressing a payload
+// announce under 100 bytes, where bitchat starts compressing a payload
 // to check its signature (ah_wire.h).
 #define AH_SETTINGS_NICKNAME_MAX AH_NICKNAME_MAX
 

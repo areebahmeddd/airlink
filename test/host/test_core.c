@@ -304,7 +304,7 @@ static void test_noise_replay_window(void)
     for (size_t i = 0; i <= 100; ++i) {
         TEST_ASSERT_EQUAL(4, ah_noise_open(&rx, sealed[i], 24, plain, sizeof(plain)));
     }
-    // bitchat's window shifts the wrong way, so 93 to 99 decrypt again there.
+    // A window shifted the wrong way would let 93 to 99 decrypt again.
     for (size_t i = 0; i <= 100; ++i) {
         TEST_ASSERT_EQUAL_MESSAGE(SIZE_MAX, ah_noise_open(&rx, sealed[i], 24, plain, sizeof(plain)), "replayed");
     }
@@ -455,7 +455,7 @@ static void test_relay_policy_matches_the_phones(void)
     const uint8_t nine[8] = {9, 9, 9, 9, 9, 9, 9, 9};
     TEST_ASSERT_FALSE(ah_relay_decide(&f, 2, nine, false).relay);
 
-    // Unknown types relay as broadcasts: how Airhop's own types cross a bitchat mesh.
+    // Unknown types relay as broadcasts: how Airhop's own types cross phones that do not know them.
     f = frame_of(buf, sizeof(buf), 0x77, 7, NULL);
     TEST_ASSERT_TRUE(ah_relay_decide(&f, 2, self, false).relay);
     f = frame_of(buf, sizeof(buf), AH_TYPE_CHANNEL_MSG_AIRHOP, 7, NULL);
@@ -879,7 +879,7 @@ static void test_gcs_matches_the_spec_filter(void)
             hashes[k] = ah_gcs_hash(v->ids.data + k * 16u);
         }
         // The node's budget, and one so small it holds a single ID: still
-        // with the M = n << P a peer accepts, as bitchat-ios builds it.
+        // with the M = n << P a peer accepts, as the phones build it.
         uint8_t data[AH_GCS_MAX_BYTES];
         TEST_ASSERT_LESS_OR_EQUAL(sizeof(data), v->max_bytes);
         ah_gcs_built_t built;
@@ -918,7 +918,7 @@ static void test_sync_request_codec(void)
     // Types are little-endian with trailing zeros trimmed: bits 1 and 24 are 4 bytes.
     TEST_ASSERT_EQUAL_HEX8(0x04, out[3 + 1 + 3 + 4 + 3 + 2]);
     TEST_ASSERT_EQUAL(4, out[3 + 1 + 3 + 4 + 3 + 2 + 2]);
-    // bitchat-ios refusals: m = 0, p outside 1..32, a filter over 1024 bytes.
+    // The phones' refusals: m = 0, p outside 1..32, a filter over 1024 bytes.
     // P 7 (its value at [3]) and M 1 (its low byte at [10]), then an empty filter.
     static uint8_t raw[14u + AH_GCS_DATA_DECODE_MAX + 1u] = {
         AH_SYNC_TLV_P, 0, 1, 7, AH_SYNC_TLV_M, 0, 4, 0, 0, 0, 1, AH_SYNC_TLV_DATA,
@@ -1023,7 +1023,7 @@ static void test_sync_cursor_rises_above_what_was_given_up(void)
 }
 
 // A requester's cursor holds back messages older than it, never announces:
-// they carry the keys the rest is verified against (bitchat-ios exempts them).
+// they carry the keys the rest is verified against (the phones exempt them).
 static void test_announces_are_served_past_the_cursor(void)
 {
     const uint64_t now = 1780000000000ull;

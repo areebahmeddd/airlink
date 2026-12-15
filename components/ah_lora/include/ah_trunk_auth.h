@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: MIT
 
 // Authentication between trunk neighbors, with no handshake and no airtime of
-// its own. A node's beacon carries its static key, the X25519 key its bitchat
-// peer ID is the hash of, so the source ID names the key. Two nodes that have
-// each heard the other's beacon hold the same pair key, from X25519 between
-// their static keys, and every frame carries an 8-byte tag under it for each
-// node the frame is for: only the holder of a source ID's secret can make a
-// frame another node acts on as from that ID. A beacon's key is the one thing
-// taken untagged, since it is how a node first learns it.
+// its own. A node's beacon carries its static key, the X25519 key its peer ID
+// is the hash of, so the source ID names the key. Two nodes that have each
+// heard the other's beacon hold the same pair key, from X25519 between their
+// static keys, and every frame carries an 8-byte tag under it for each node the
+// frame is for: only the holder of a source ID's secret can make a frame
+// another node acts on as from that ID. A beacon's key is the one thing taken
+// untagged, since it is how a node first learns it.
 //
-// The frame's contents are bitchat packets the mesh verifies end to end; the
-// tags protect what the trunk itself acts on: who a link is to, what was
-// delivered, and the power each side transmits at.
+// The frame's contents are mesh packets the mesh verifies end to end; the tags
+// protect what the trunk itself acts on: who a link is to, what was delivered,
+// and the power each side transmits at.
 #pragma once
 
 #include <stdbool.h>

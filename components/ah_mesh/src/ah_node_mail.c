@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// Courier mail through the node (PROTOCOLS section 6.1, bitchat-ios BLEService
-// courier paths): taking deposits, and on each verified announce handing a
-// peer its own mail, spraying half the budget of other mail to it, or flooding
-// mail toward a recipient heard only through relays. Every write to the
-// mailbox's flash copy is charged to an hourly budget.
+// Courier mail through the node (PROTOCOLS section 6.1): taking deposits, and
+// on each verified announce handing a peer its own mail, spraying half the
+// budget of other mail to it, or flooding mail toward a recipient heard only
+// through relays. Every write to the mailbox's flash copy is charged to an
+// hourly budget.
 #include <string.h>
 
 #include "ah_courier_wire.h"

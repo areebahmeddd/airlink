@@ -12,7 +12,7 @@
 //   3     kind: DATA 1, ACK 2, COMPLETE 3, BEACON 4
 //   4     flags: bit 0 ASK, a DATA piece asking for feedback; the rest 0
 //   5     the sender's conducted power for this frame, signed dBm
-//   6-13  source node ID (its bitchat peer ID), never zero
+//   6-13  source node ID (its peer ID), never zero
 // BEACON:
 //   14-45 the source's static key (X25519), whose SHA-256 begins with the source ID
 //   46    tags, 0 to 7: one per neighbor the beacon keeps
@@ -55,7 +55,7 @@
 #define AH_TRUNK_BEACON_LEN(tags) (47u + AH_TRUNK_TAG_LEN * (unsigned)(tags))
 #define AH_TRUNK_DATA_HEADER_LEN(tags) (21u + AH_TRUNK_TAG_LEN * (unsigned)(tags))
 #define AH_TRUNK_PIECE_MAX(tags) (AH_TRUNK_FRAME_MAX - AH_TRUNK_DATA_HEADER_LEN(tags))
-// The largest bitchat packet a LoRa link takes in one write, and the pieces it needs.
+// The largest mesh packet a LoRa link takes in one write, and the pieces it needs.
 #define AH_TRUNK_PACKET_MAX 512u
 #define AH_TRUNK_PIECES_MAX 3u
 #define AH_TRUNK_FLAG_ASK 0x01u

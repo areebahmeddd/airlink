@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 // The protocol's constants, grouped by the section of Airhop's
-// docs/spec/PROTOCOLS.md that states them: the contract this firmware honors,
-// with bitchat-ios the reference behind it. Layouts PROTOCOLS leaves to
-// bitchat-ios or docs/OTA.md (a board post's TLVs, a live video packet's
-// bounds, the OTA manifest) stay in their codecs. Key and signature sizes
-// come from ah_crypto.h.
+// docs/spec/PROTOCOLS.md that states them: the contract this firmware honors.
+// Layouts PROTOCOLS leaves out (a board post's TLVs, a live video packet's
+// bounds, the OTA manifest) stay in their codecs. Key and signature sizes come
+// from ah_crypto.h.
 #pragma once
 
 #include <assert.h>
@@ -61,18 +60,16 @@ enum {
 #define AH_PAD_MAX 255u
 #define AH_PAD_BLOCK_MAX 2048u
 
-// Section 2.2 and bitchat-ios PacketPayloadLimits.maxDeflateRatio: a declared
-// size beyond this multiple of the compressed bytes cannot be a real DEFLATE
-// stream (a 258-byte match costs at least two bits).
+// Section 2.2: a declared size beyond this multiple of the compressed bytes
+// cannot be a real DEFLATE stream (a 258-byte match costs at least two bits).
 #define AH_DEFLATE_MAX_RATIO 1032u
 
-// bitchat-ios Constants.compressionThresholdBytes. bitchat-ios rebuilds a
-// signing preimage by re-encoding the packet, which compresses a payload of
-// this many bytes or more whenever DEFLATE shrinks it, while the node signs
-// its payloads uncompressed. So a payload the node signs stays under this or
-// is one DEFLATE cannot shrink, or bitchat-ios refuses its signature. Only
-// the announce could cross (AH_NICKNAME_MAX); sync filters, sealed DMs and
-// courier ciphertext are already at their entropy.
+// bitchat rebuilds a signing preimage by re-encoding the packet, which
+// compresses a payload of this many bytes or more whenever DEFLATE shrinks it,
+// while the node signs its payloads uncompressed. So a payload the node signs
+// stays under this or is one DEFLATE cannot shrink, or bitchat refuses its
+// signature. Only the announce could cross (AH_NICKNAME_MAX); sync filters,
+// sealed DMs and courier ciphertext are already at their entropy.
 #define AH_COMPRESS_THRESHOLD 100u
 
 // Section 3.4: the whole encoded frame must fit one ATT attribute value.
@@ -112,15 +109,14 @@ typedef enum {
     AH_TYPE_OTA_STATUS = 0xA3,
 } ah_packet_type_t;
 
-// Per-type ceilings on the declared and the decompressed payload, as
-// bitchat-ios PacketPayloadLimits (PROTOCOLS section 4, "Max payload length").
+// Per-type ceilings on the declared and the decompressed payload (PROTOCOLS
+// section 4, "Max payload length").
 #define AH_CAP_FRAGMENT 1280u
 #define AH_CAP_CONTROL (4u * 1024u)
 #define AH_CAP_REQUEST_SYNC (8u * 1024u)
 #define AH_CAP_ENVELOPE (64u * 1024u)
 #define AH_CAP_TWICE_V1 (128u * 1024u)
-// bitchat-ios FileTransferLimits.maxFramedFileBytes: 1 MiB of content plus the
-// TLV and binary envelopes.
+// 1 MiB of file content plus the TLV and binary envelopes.
 #define AH_CAP_FRAMED_FILE 1179760u
 
 // ---- Section 3.4: fragments ----
@@ -217,7 +213,7 @@ enum {
 #define AH_COURIER_MAX_COPIES 8u
 #define AH_COURIER_REMOTE_COOLDOWN_MS (10LL * 60 * 1000)
 
-// ---- Board posts (bitchat-ios BoardPackets) ----
+// ---- Board posts ----
 
 #define AH_BOARD_MAX_LIFETIME_MS (7LL * 24 * 60 * 60 * 1000)
 #define AH_BOARD_CLOCK_SKEW_MS (60LL * 60 * 1000)

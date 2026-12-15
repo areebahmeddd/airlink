@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 """Seed corpora for the libFuzzer harnesses, cut from the test vectors.
 
-Each harness gets the frames and payloads it would meet first: bitchat-ios's
+Each harness gets the frames and payloads it would meet first: bitchat's
 recorded packets, the spec generator's signed v1 and v2 packets, DEFLATE
 streams, Noise transcript and filters, and the payloads inside them, framed
 the way the harness reads its input.
@@ -58,8 +58,8 @@ def trunk_seeds() -> Iterator[bytes]:
 
 
 def frames(vectors: Path) -> Iterator[bytes]:
-    ios = json.loads((vectors / "bitchat-ios.json").read_text(encoding="utf-8"))
-    for case in ios["cases"]:
+    recorded = json.loads((vectors / "bitchat.json").read_text(encoding="utf-8"))
+    for case in recorded["cases"]:
         kind = case["kind"]
         if kind == "packet_encode":
             for form in ("padded", "unpadded"):
@@ -83,8 +83,8 @@ def frames(vectors: Path) -> Iterator[bytes]:
 
 def payloads(vectors: Path) -> Iterator[tuple[int, bytes]]:
     """(parser selector, payload) as fuzz_parsers reads them."""
-    ios = json.loads((vectors / "bitchat-ios.json").read_text(encoding="utf-8"))
-    for case in ios["cases"]:
+    recorded = json.loads((vectors / "bitchat.json").read_text(encoding="utf-8"))
+    for case in recorded["cases"]:
         kind = case["kind"]
         encoded = case["expected"].get("encoded")
         if not encoded:

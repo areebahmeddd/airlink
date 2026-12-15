@@ -22,19 +22,19 @@ typedef struct {
     size_t data_len;
 } ah_fragment_t;
 
-// Parse a decoded FRAGMENT payload as bitchat-ios accepts one: 0 < total <=
-// 10,000 and index < total. Empty and short non-final pieces pass here, as
-// bitchat-ios's receiver lets them through; the reassembler is where a slot is
+// Parse a decoded FRAGMENT payload as the phones accept one: 0 < total <=
+// 10,000 and index < total. Empty and short non-final pieces pass here, as the
+// phones' receivers let them through; the reassembler is where a slot is
 // refused for them.
 bool ah_fragment_parse(const uint8_t *payload, size_t len, ah_fragment_t *out);
 
-// Cuts one packet into fragment frames, one at a time, so a caller can pace
-// the pieces out as its link queue drains. Every piece is unsigned and copies
-// the parent's sender, recipient, TTL and IS_RSR, never its route (PROTOCOLS
-// section 3.4), so a routed packet's pieces travel as any directed packet
-// does. The timestamp is the parent's, as bitchat-ios stamps its pieces, which
-// is why a sync reply's fragments are judged by the window of the packet
-// inside (PROTOCOLS section 5.1).
+// Cuts one packet into fragment frames, one at a time, so a caller can pace the
+// pieces out as its link queue drains. Every piece is unsigned and copies the
+// parent's sender, recipient, TTL and IS_RSR, never its route (PROTOCOLS
+// section 3.4), so a routed packet's pieces travel as any directed packet does.
+// The timestamp is the parent's, as the phones stamp theirs, which is why a
+// sync reply's fragments are judged by the window of the packet inside
+// (PROTOCOLS section 5.1).
 typedef struct {
     uint8_t ttl;
     uint8_t flags; // HAS_RECIPIENT and IS_RSR as the parent carried them

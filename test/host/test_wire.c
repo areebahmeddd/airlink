@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The wire format against frames recorded from bitchat-ios and the spec
+// The wire format against frames recorded from bitchat and the spec
 // generator's vectors (test/vectors).
 #include <stddef.h>
 #include <string.h>
@@ -70,7 +70,7 @@ static void check_packet(const vec_packet_t *v, const vec_bytes_t *wire)
         TEST_ASSERT_EQUAL_MEMORY_MESSAGE(v->payload.data, payload, len, v->name);
     }
 
-    // The preimage built from the received bytes is exactly what bitchat-ios signs.
+    // The preimage built from the received bytes is exactly what bitchat signs.
     static uint8_t pre[AH_CAP_TWICE_V1];
     size_t pre_len = 0;
     TEST_ASSERT_TRUE_MESSAGE(ah_frame_signing_preimage(&f, pre, sizeof(pre), &pre_len), v->name);
@@ -78,7 +78,7 @@ static void check_packet(const vec_packet_t *v, const vec_bytes_t *wire)
     TEST_ASSERT_EQUAL_MEMORY_MESSAGE(v->preimage.data, pre, pre_len, v->name);
 }
 
-static void test_packets_decode_and_sign_like_bitchat_ios(void)
+static void test_packets_decode_and_sign_like_bitchat(void)
 {
     for (size_t i = 0; i < COUNT(VEC_PACKETS); ++i) {
         check_packet(&VEC_PACKETS[i], &VEC_PACKETS[i].unpadded);
@@ -102,7 +102,7 @@ static void test_packet_id_is_stable_across_padding(void)
     }
 }
 
-static void test_decode_accepts_and_refuses_as_bitchat_ios(void)
+static void test_decode_accepts_and_refuses_as_bitchat(void)
 {
     for (size_t i = 0; i < COUNT(VEC_DECODES); ++i) {
         const vec_decode_t *v = &VEC_DECODES[i];
@@ -181,7 +181,7 @@ static void test_padding_matches_message_padding(void)
     TEST_ASSERT_GREATER_THAN(0, checked);
 }
 
-static void test_announces_decode_as_bitchat_ios(void)
+static void test_announces_decode_as_bitchat(void)
 {
     for (size_t i = 0; i < COUNT(VEC_ANNOUNCES); ++i) {
         const vec_announce_t *v = &VEC_ANNOUNCES[i];
@@ -218,7 +218,7 @@ static void test_announce_round_trip_with_relay_tlvs(void)
         TEST_ASSERT_NOT_EQUAL(AH_ANNOUNCE_TLV_NEIGHBORS, out[off]);
     }
     // At its longest nickname the announce stays under the 100 bytes where
-    // bitchat-ios starts compressing a payload to check its signature; one
+    // bitchat starts compressing a payload to check its signature; one
     // byte more is refused, since a repetitive name is what DEFLATE shrinks.
     const uint8_t *longest = (const uint8_t *)"relay.relay.relay.relay.relay.re";
     TEST_ASSERT_EQUAL(AH_ANNOUNCE_OWN_MAX, ah_announce_encode(longest, 20, noise, sign, 0, 1, out, sizeof(out)));
@@ -498,7 +498,7 @@ static void test_fragments_carry_their_parents_recipient_never_its_route(void)
     TEST_ASSERT_GREATER_THAN(1, pieces);
 }
 
-static void test_peer_ids_derive_as_bitchat_ios(void)
+static void test_peer_ids_derive_as_bitchat(void)
 {
     for (size_t i = 0; i < COUNT(VEC_PEER_IDS); ++i) {
         uint8_t id[8];
@@ -507,7 +507,7 @@ static void test_peer_ids_derive_as_bitchat_ios(void)
     }
 }
 
-static void test_courier_tags_derive_as_bitchat_ios(void)
+static void test_courier_tags_derive_as_bitchat(void)
 {
     uint8_t tag[16];
     TEST_ASSERT_TRUE(ah_courier_tag(VEC_COURIER_NOISE_KEY.data, VEC_COURIER_EPOCH_DAY, tag));
@@ -535,9 +535,9 @@ static void test_courier_envelope_round_trips_byte_exact(void)
     TEST_ASSERT_EQUAL(0, ah_envelope_encode(&env, short_out, len - 1u));
 }
 
-static void test_courier_packet_signs_as_bitchat_ios(void)
+static void test_courier_packet_signs_as_bitchat(void)
 {
-    // The courier packet's signing preimage, padded to 256 as bitchat-ios pads it.
+    // The courier packet's signing preimage, padded to 256 as bitchat pads it.
     ah_frame_t f;
     TEST_ASSERT_TRUE(ah_frame_parse(VEC_COURIER_PACKET_UNSIGNED.data, VEC_COURIER_PACKET_UNSIGNED.len, &f));
     uint8_t pre[512];
@@ -646,7 +646,7 @@ static void test_an_all_ones_recipient_is_a_broadcast(void)
 static void test_sync_request_keeps_a_valid_field_over_a_malformed_copy(void)
 {
     // P 7, M 1280, two bytes of filter and since 1234, then a P, an M and a
-    // since of the wrong length: bitchat-ios ignores each and keeps the first.
+    // since of the wrong length: bitchat ignores each and keeps the first.
     const uint8_t req[] = {
         AH_SYNC_TLV_P, 0, 1, 7, AH_SYNC_TLV_M, 0, 4, 0, 0, 5, 0, AH_SYNC_TLV_DATA, 0, 2, 0xAB, 0xCD,
         AH_SYNC_TLV_SINCE, 0, 8, 0, 0, 0, 0, 0, 0, 0x04, 0xD2, AH_SYNC_TLV_P, 0, 2, 9, 9, AH_SYNC_TLV_M, 0, 1, 1,
@@ -715,7 +715,7 @@ static void test_private_messages_round_trip_and_refuse_unknown_tlvs(void)
     ah_private_message_t m;
     TEST_ASSERT_TRUE(ah_private_message_decode(body, sizeof(body), &m));
     TEST_ASSERT_EQUAL_MEMORY("hi", m.content, m.content_len);
-    // Airhop and bitchat-ios both refuse a TLV of a type they do not know.
+    // Airhop and bitchat both refuse a TLV of a type they do not know.
     const uint8_t extra[] = {0x00, 2, 'i', 'd', 0x01, 2, 'h', 'i', 0x02, 1, 'x'};
     TEST_ASSERT_FALSE(ah_private_message_decode(extra, sizeof(extra), &m));
     uint8_t out[16];
@@ -756,12 +756,12 @@ static void test_a_failed_hash_is_never_an_identity(void)
 int main(void)
 {
     UNITY_BEGIN();
-    RUN_TEST(test_packets_decode_and_sign_like_bitchat_ios);
+    RUN_TEST(test_packets_decode_and_sign_like_bitchat);
     RUN_TEST(test_packet_id_is_stable_across_padding);
-    RUN_TEST(test_decode_accepts_and_refuses_as_bitchat_ios);
+    RUN_TEST(test_decode_accepts_and_refuses_as_bitchat);
     RUN_TEST(test_payload_ceilings_match_both_clients);
     RUN_TEST(test_padding_matches_message_padding);
-    RUN_TEST(test_announces_decode_as_bitchat_ios);
+    RUN_TEST(test_announces_decode_as_bitchat);
     RUN_TEST(test_announce_round_trip_with_relay_tlvs);
     RUN_TEST(test_inflate_is_bounded_by_the_declared_size);
     RUN_TEST(test_a_small_window_inflates_what_fits_it);
@@ -770,10 +770,10 @@ int main(void)
     RUN_TEST(test_fragments_parse_and_carry_their_parent);
     RUN_TEST(test_fragmenter_cuts_to_the_link_and_reassembles);
     RUN_TEST(test_fragments_carry_their_parents_recipient_never_its_route);
-    RUN_TEST(test_peer_ids_derive_as_bitchat_ios);
-    RUN_TEST(test_courier_tags_derive_as_bitchat_ios);
+    RUN_TEST(test_peer_ids_derive_as_bitchat);
+    RUN_TEST(test_courier_tags_derive_as_bitchat);
     RUN_TEST(test_courier_envelope_round_trips_byte_exact);
-    RUN_TEST(test_courier_packet_signs_as_bitchat_ios);
+    RUN_TEST(test_courier_packet_signs_as_bitchat);
     RUN_TEST(test_ota_manifests_as_the_spec_generator_signs_them);
     RUN_TEST(test_board_posts_as_the_spec_generator_signs_them);
     RUN_TEST(test_live_payloads_as_bitchat_decodes_them);

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The BLE transport: the bitchat GATT service as a peripheral for phones, and
-// a central that dials other relay nodes. Bytes only: every decision about a
+// The BLE transport: the mesh's GATT service as a peripheral for phones, and a
+// central that dials other relay nodes. Bytes only: every decision about a
 // frame is the mesh task's.
 //
 // NimBLE runs its callbacks on its own host task. Each one copies what it

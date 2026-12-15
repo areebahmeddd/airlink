@@ -3,7 +3,7 @@
 
 // The few payloads the node reads or writes for a peer that talks to it
 // directly: the typed Noise plaintext and its private message (PROTOCOLS
-// section 3.3), and the mesh ping (bitchat MeshPingPayload).
+// section 3.3), and the mesh ping.
 #pragma once
 
 #include <stdbool.h>
@@ -26,9 +26,9 @@ typedef struct {
     uint8_t content_len;
 } ah_private_message_t;
 
-// PrivateMessagePacket: 0x00 len messageID, 0x01 len content, one-byte
-// lengths. A TLV of any other type refuses it, as Airhop and bitchat-ios
-// refuse it; one trailing byte is ignored.
+// PrivateMessagePacket: 0x00 len messageID, 0x01 len content, one-byte lengths.
+// A TLV of any other type refuses it, as Airhop refuses it; one trailing byte
+// is ignored.
 bool ah_private_message_decode(const uint8_t *body, size_t len, ah_private_message_t *out);
 
 // Encode a typed Noise plaintext carrying a private message, 0x01 || 0x00 len

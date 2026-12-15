@@ -33,9 +33,9 @@ typedef bool (*ah_inflate_sink_t)(void *ctx, const uint8_t *data, size_t len);
 // Inflate a raw DEFLATE stream, handing output to `sink` in pieces. True only
 // when the stream produced exactly `expected` bytes and every sink call
 // succeeded: refused at the first byte past `expected`, when the stream ends
-// short of it, and at a back-reference to before its first byte, as both
-// bitchat clients refuse (PROTOCOLS section 2.2). The output depends on `in`
-// alone, never on what the window held. Never allocates.
+// short of it, and at a back-reference to before its first byte, as the phones
+// refuse (PROTOCOLS section 2.2). The output depends on `in` alone, never on
+// what the window held. Never allocates.
 bool ah_inflate(ah_inflater_t *inf, const uint8_t *in, size_t in_len, size_t expected, ah_inflate_sink_t sink,
                 void *sink_ctx);
 

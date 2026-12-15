@@ -115,20 +115,20 @@ static uint16_t max_write_of(uint16_t mtu)
     return w > AH_BLE_FRAME_MAX ? (uint16_t)AH_BLE_FRAME_MAX : w;
 }
 
-// ---- GATT server: the bitchat characteristic ----
+// ---- GATT server: the mesh characteristic ----
 
 static int characteristic_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
 {
     (void)attr;
     (void)arg;
     if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
-        // bitchat-ios declares the property; nothing is ever served by reading it.
+        // The phones declare the property; nothing is ever served by reading it.
         return 0;
     }
     if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) {
         return BLE_ATT_ERR_UNLIKELY;
     }
-    // One complete frame per write, as bitchat-ios writes them.
+    // One complete frame per write, as the phones write them.
     const uint16_t len = OS_MBUF_PKTLEN(ctxt->om);
     if (len == 0 || len > AH_BLE_FRAME_MAX) {
         return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
@@ -156,7 +156,7 @@ static const struct ble_gatt_svc_def s_services[] = {
                 .uuid = &s_char_uuid.u,
                 .access_cb = characteristic_access,
                 .val_handle = &s_value_handle,
-                // As bitchat-ios declares it: read, write, write without
+                // As the phones declare it: read, write, write without
                 // response, notify. Never indicate, which would serialize
                 // every frame behind a round trip.
                 .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP |
@@ -503,9 +503,9 @@ static int gap_event(struct ble_gap_event *event, void *arg)
         const uint16_t len = OS_MBUF_PKTLEN(event->notify_rx.om);
         uint8_t buf[AH_BLE_FRAME_MAX];
         uint16_t copied = 0;
-        // Only the bitchat characteristic of a node we dialed carries frames: a
-        // notification or indication from any other attribute (Service
-        // Changed, say) is not one.
+        // Only the mesh characteristic of a node we dialed carries frames: a
+        // notification or indication from any other attribute (Service Changed,
+        // say) is not one.
         if (c != NULL && c->we_dialed && event->notify_rx.attr_handle == c->remote_value && len > 0 &&
                 len <= sizeof(buf) &&
                 ble_hs_mbuf_to_flat(event->notify_rx.om, buf, sizeof(buf), &copied) == 0) {

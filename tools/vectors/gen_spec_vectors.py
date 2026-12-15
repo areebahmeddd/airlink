@@ -5,7 +5,7 @@
 
 The sources are Airhop's PROTOCOLS.md, the Noise spec (rev 34), RFC 1951 (with
 zlib's verdict) for the DEFLATE streams, docs/OTA.md for the update manifest
-and, where PROTOCOLS defers to bitchat-ios (board posts, the bounds of a live
+and, where PROTOCOLS defers to bitchat (board posts, the bounds of a live
 video packet), that client's rules as stated here in words. Independent of
 the C code on purpose: it shares no source with the firmware, so a bug both
 sides shared would have to be made twice. It writes
@@ -122,7 +122,7 @@ def gcs_hash(pid: bytes) -> int:
 
 
 def gcs_build(ids_newest_first: list[bytes], max_bytes: int = 400, p: int = 7) -> dict[str, object]:
-    """bitchat-ios GCSFilter.buildFilter, from section 5's description. At most about 8 * bytes / (P + 2)
+    """bitchat GCSFilter.buildFilter, from section 5's description. At most about 8 * bytes / (P + 2)
     values to start with, and never fewer than one (GCSFilter.estimateMaxElements, as Airhop's
     gossip-sync.ts estimates it too)."""
     if not ids_newest_first:
@@ -341,7 +341,7 @@ def board_post(
     kind_prefix: bytes = b"",
     extra: bytes = b"",
 ) -> bytes:
-    """A board post as bitchat-ios lays one out: TLVs of [type u8][len u16 BE], the
+    """A board post as bitchat lays one out: TLVs of [type u8][len u16 BE], the
     author's Ed25519 signature over a 1-byte-length-prefixed context, the post ID, the
     u16-length-prefixed geohash and content, the key, the prefixed nickname, both u64
     BE timestamps and the flags byte."""
@@ -497,7 +497,7 @@ def live_cases() -> list[dict[str, object]]:
     """Voice and video payloads a node relays or refuses (sections 3.1, 3.6 and 3.10).
 
     A relay checks only that a voice packet carries its 11-byte header. A video packet
-    must decode as bitchat-ios decodes it: START is version 1, codec 1, an even width
+    must decode as bitchat decodes it: START is version 1, codec 1, an even width
     and height of 16 to 1920, 1 to 60 fps, a nonzero bitrate and an audio codec of 0
     or 1; DATA has a source index under 32 and 1 or more well-formed entries (flags of
     a track 0 or 1 and the keyframe bit, a keyframe only on video, a fragment index

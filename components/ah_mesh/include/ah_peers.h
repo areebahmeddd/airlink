@@ -5,16 +5,16 @@
 // checked against, what they announced about themselves, and the link their
 // direct announce bound.
 //
-// The signing key is pinned on first sight (trust on first use) and an
-// announce under a pinned peer ID with a different signing key is refused:
-// the peer ID derives from the Noise key alone, so without the pin anyone
-// could pair a victim's public Noise key with their own signing key and be
-// taken for the victim. A full table gives up the peer heard from longest
-// ago, sparing those with a direct link while it can, and a verified LEAVE
-// gives one up too; either way its pin moves to a ring of the latest given
-// up, so the peer is not first contact when it returns (bitchat-ios falls
-// back on the identities it persists). A pin in the ring lasts until as many
-// more peers have been given up.
+// The signing key is pinned on first sight (trust on first use) and an announce
+// under a pinned peer ID with a different signing key is refused: the peer ID
+// derives from the Noise key alone, so without the pin anyone could pair a
+// victim's public Noise key with their own signing key and be taken for the
+// victim. A full table gives up the peer heard from longest ago, sparing those
+// with a direct link while it can, and a verified LEAVE gives one up too;
+// either way its pin moves to a ring of the latest given up, so the peer is not
+// first contact when it returns (a phone falls back on the identities it
+// persists). A pin in the ring lasts until as many more peers have been given
+// up.
 #pragma once
 
 #include <stdbool.h>

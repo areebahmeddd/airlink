@@ -8,7 +8,7 @@
 
 #include "ah_bytes.h"
 
-// Flag bits a re-encode reproduces. bitchat derives every flag from a field,
+// Flag bits a re-encode reproduces. The phones derive every flag from a field,
 // so bits 5 to 7 never survive one and never reach a signing preimage.
 #define DEFINED_FLAGS \
     (AH_FLAG_HAS_RECIPIENT | AH_FLAG_HAS_SIGNATURE | AH_FLAG_IS_COMPRESSED | AH_FLAG_HAS_ROUTE | AH_FLAG_IS_RSR)
@@ -194,7 +194,7 @@ bool ah_frame_signing_preimage(const ah_frame_t *frame, uint8_t *out, size_t cap
     const bool v2 = frame->version == AH_VERSION_2;
     const size_t header_len = v2 ? AH_V2_HEADER_LEN : AH_V1_HEADER_LEN;
     const size_t end = frame->len - (frame->signature != NULL ? AH_SIGNATURE_LEN : 0u);
-    // bitchat decodes a v2 route of count 0 to no route and re-encodes it
+    // The phones decode a v2 route of count 0 to no route and re-encode it
     // without the flag or the count byte, so neither is in what was signed.
     const bool drop_empty_route = frame->route_field && frame->route_count == 0;
     const size_t body_len = end - (drop_empty_route ? 1u : 0u);

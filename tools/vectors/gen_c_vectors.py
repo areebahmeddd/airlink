@@ -4,8 +4,8 @@
 """Turn the test vectors into a C header for the host tests.
 
 Three of the JSON files in test/vectors/ are copies of Airhop's fixtures:
-bitchat-ios.json, recorded from bitchat-ios itself; courier-test-vectors-bitchat.json,
-bitchat-ios's own courier vectors; and courier-test-vectors.json, Airhop's golden
+bitchat.json, recorded from bitchat itself; courier-test-vectors-bitchat.json,
+bitchat's own courier vectors; and courier-test-vectors.json, Airhop's golden
 file, checked against Airhop's code.
 The fourth, spec-vectors.json, is written by tools/vectors/gen_spec_vectors.py.
 The host build regenerates the header in its build directory:
@@ -118,7 +118,7 @@ def announce_cases(cases: list[dict[str, Any]]) -> list[str]:
     for c in cases:
         e = c["expected"]
         noise = expand(e.get("noise_public_key"))
-        # The node takes only 32-byte keys; bitchat-ios also decodes a short
+        # The node takes only 32-byte keys; bitchat also decodes a short
         # Noise key it can never bind. Those cases expect a refusal here.
         decodes = e["decodes"] and len(noise) == 32
         out.append(
@@ -180,9 +180,9 @@ def main() -> int:
         return 2
     src = Path(sys.argv[1])
     dst = Path(sys.argv[2])
-    ios = json.loads((src / "bitchat-ios.json").read_text(encoding="utf-8"))
+    recorded = json.loads((src / "bitchat.json").read_text(encoding="utf-8"))
     by_kind: dict[str, list[dict[str, Any]]] = {}
-    for case in ios["cases"]:
+    for case in recorded["cases"]:
         by_kind.setdefault(case["kind"], []).append(case)
     courier = json.loads((src / "courier-test-vectors-bitchat.json").read_text(encoding="utf-8"))
     airhop_courier = json.loads((src / "courier-test-vectors.json").read_text(encoding="utf-8"))
@@ -222,7 +222,7 @@ def main() -> int:
     inputs = courier["inputs"]
     signing = courier["packetSigning"]
     parts.append(
-        "\n// bitchat-ios's courier test vectors, as Airhop's fixtures keep them.\n"
+        "\n// bitchat's courier test vectors, as Airhop's fixtures keep them.\n"
         f"static const vec_bytes_t VEC_COURIER_NOISE_KEY = {{{c_bytes(expand(inputs['noiseStaticKey']))}}};\n"
         f"static const uint32_t VEC_COURIER_EPOCH_DAY = {courier['recipientTagDerivation']['epochDay']}u;\n"
         "static const vec_bytes_t VEC_COURIER_TAG = "

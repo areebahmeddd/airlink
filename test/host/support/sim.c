@@ -441,7 +441,7 @@ size_t sim_frame(const sim_peer_t *p, uint8_t type, uint8_t ttl, uint64_t ts_ms,
     return len;
 }
 
-// A v1 frame, the form bitchat-ios emits for its core broadcasts.
+// A v1 frame, the form the phones emit for their core broadcasts.
 static size_t v1_frame(const sim_peer_t *p, uint8_t type, uint8_t ttl, uint64_t ts_ms, const uint8_t *payload,
                        size_t payload_len, uint8_t *out, size_t cap)
 {

@@ -80,7 +80,7 @@ set(GENERATED "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_custom_command(
     OUTPUT "${GENERATED}/vectors.h"
     COMMAND Python3::Interpreter "${FW}/tools/vectors/gen_c_vectors.py" "${FW}/test/vectors" "${GENERATED}/vectors.h"
-    DEPENDS "${FW}/tools/vectors/gen_c_vectors.py" "${FW}/test/vectors/bitchat-ios.json"
+    DEPENDS "${FW}/tools/vectors/gen_c_vectors.py" "${FW}/test/vectors/bitchat.json"
             "${FW}/test/vectors/courier-test-vectors.json" "${FW}/test/vectors/courier-test-vectors-bitchat.json"
             "${FW}/test/vectors/spec-vectors.json"
     COMMENT "Generating C vectors from test/vectors")
