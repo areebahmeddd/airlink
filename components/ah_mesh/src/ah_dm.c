@@ -139,7 +139,7 @@ static void send_handshake(ah_node_t *n, const ah_session_t *s, const uint8_t *m
         .payload = msg,
         .payload_len = len,
     };
-    // Unsigned, as bitchat sends handshakes: the handshake authenticates itself.
+    // Unsigned, as on a phone: the handshake authenticates itself.
     ah_node_originate(n, &fields, false, AH_LINK_NONE, now_ms, 0);
 }
 
@@ -210,7 +210,8 @@ void ah_dm_on_handshake(ah_node_t *n, uint16_t link, const ah_frame_t *f, const 
                         memcmp(n->peers.slots[l->peer].peer_id, f->sender, AH_PEER_ID_LEN) == 0;
     uint8_t msg[AH_NOISE_MSG2_LEN];
     if (len == AH_NOISE_MSG1_LEN) {
-        // Crossed initiations: the lower peer ID keeps its own attempt (bitchat-ios).
+        // Crossed initiations: as on a phone, the lower peer ID keeps its own
+        // attempt.
         const ah_session_t *mine = find(n, f->sender);
         if (mine != NULL && mine->hs_active && mine->hs.initiator &&
                 memcmp(n->id.peer_id, f->sender, AH_PEER_ID_LEN) < 0) {
@@ -274,7 +275,7 @@ static void send_sealed(ah_node_t *n, ah_session_t *s, const uint8_t *plain, siz
     ah_node_originate(n, &fields, false, AH_LINK_NONE, now_ms, 0);
 }
 
-// An uppercase UUID string, the message ID form bitchat-ios uses.
+// An uppercase UUID string, the message ID form the phones use.
 static size_t uuid_string(char out[37])
 {
     uint8_t b[16];

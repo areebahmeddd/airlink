@@ -39,16 +39,16 @@ typedef struct {
     const uint8_t *signature; // AH_SIGNATURE_LEN bytes, or NULL
 } ah_frame_t;
 
-// Parse a frame as bitchat's BinaryProtocol.decode and Airhop's decoder
-// accept one. Bytes past the computed frame end are ignored, so a padded frame
-// decodes as it is: stripping the padding and parsing again, as both decoders
-// do after a failure, can never succeed where this failed, since no check
-// here passes on fewer bytes. Every length is checked against the buffer and
-// against the type's payload ceiling (PROTOCOLS section 4) before anything is
-// read: an uncompressed payload must fit the ceiling, and a compressed one
-// must declare an original size from 1 byte to the ceiling and within
-// AH_DEFLATE_MAX_RATIO of its compressed length. Pure; callable from any
-// context. False when refused, the view then partly filled.
+// Parse a frame as the phones' decoders accept one. Bytes past the computed
+// frame end are ignored, so a padded frame decodes as it is: stripping the
+// padding and parsing again, as the decoders do after a failure, can never
+// succeed where this failed, since no check here passes on fewer bytes. Every
+// length is checked against the buffer and against the type's payload ceiling
+// (PROTOCOLS section 4) before anything is read: an uncompressed payload must
+// fit the ceiling, and a compressed one must declare an original size from 1
+// byte to the ceiling and within AH_DEFLATE_MAX_RATIO of its compressed length.
+// Pure; callable from any context. False when refused, the view then partly
+// filled.
 bool ah_frame_parse(const uint8_t *buf, size_t len, ah_frame_t *out);
 
 // Broadcast in any of its three spellings: no recipient, all zeros, all 0xFF.
@@ -67,13 +67,12 @@ bool ah_frame_is_for(const ah_frame_t *frame, const uint8_t peer_id[AH_PEER_ID_L
 // around a bad hop where a guessed unicast would lose the packet.
 bool ah_frame_next_hop(const ah_frame_t *frame, const uint8_t self[AH_PEER_ID_LEN], const uint8_t **next);
 
-// Build the Ed25519 signing preimage from a received frame, as bitchat's
-// toBinaryDataForSigning re-encodes it: TTL 0; IS_RSR, the signature flag and
-// any flag outside the defined set cleared; no signature; the route flag
-// cleared on a v1 frame, and an empty v2 route dropped with its flag; then
-// PKCS#7-padded. The payload stays exactly as carried (PROTOCOLS section
-// 2.2), so a packet compressed by any implementation verifies against what
-// its author signed.
+// Build the Ed25519 signing preimage from a received frame, as the phones
+// re-encode it for signing: TTL 0; IS_RSR, the signature flag and any flag
+// outside the defined set cleared; no signature; the route flag cleared on a v1
+// frame, and an empty v2 route dropped with its flag; then PKCS#7-padded. The
+// payload stays exactly as carried (PROTOCOLS section 2.2), so a packet
+// compressed by any implementation verifies against what its author signed.
 //
 // Writes the preimage to `out` and its length to `*out_len`. False when `cap`
 // is short of the unpadded preimage plus AH_PAD_MAX, so frame->len +
@@ -90,8 +89,8 @@ size_t ah_pad_target(size_t len);
 size_t ah_pad(uint8_t *buf, size_t len, size_t cap);
 
 // Whether a type's outbound frame is padded: the Noise handshake and transport
-// frames, whose length would otherwise give away the plaintext's, as
-// bitchat-ios BLEOutboundPacketPolicy.padsBLEFrame pads (PROTOCOLS section 2.1).
+// frames, whose length would otherwise give away the plaintext's, as the phones
+// pad them (PROTOCOLS section 2.1).
 bool ah_frame_pads_on_air(uint8_t type);
 
 // Fields of a packet this node originates.
@@ -107,12 +106,12 @@ typedef struct {
 } ah_frame_fields_t;
 
 // Encode a v2 frame without a signature, leaving room for one when
-// `signed_frame` is set (the caller signs the preimage and writes the
-// signature with ah_frame_attach_signature). The node originates uncompressed
-// v2 frames, which every bitchat client decodes (PROTOCOLS section 2): it
-// links no DEFLATE encoder at all, and its payloads are short control records
-// that compression would barely shrink. Returns the encoded length, or 0 when
-// `cap` is too small or the payload is over AH_CAP_FRAMED_FILE.
+// `signed_frame` is set (the caller signs the preimage and writes the signature
+// with ah_frame_attach_signature). The node originates uncompressed v2 frames,
+// which every phone decodes (PROTOCOLS section 2): it links no DEFLATE encoder
+// at all, and its payloads are short control records that compression would
+// barely shrink. Returns the encoded length, or 0 when `cap` is too small or
+// the payload is over AH_CAP_FRAMED_FILE.
 size_t ah_frame_encode(const ah_frame_fields_t *fields, bool signed_frame, uint8_t *out, size_t cap);
 
 // Write a signature into the last 64 bytes of a frame from ah_frame_encode(signed_frame=true).

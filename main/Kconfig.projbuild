@@ -324,9 +324,9 @@ menu "Airlink"
             default 4 if SPIRAM
             default 2
             help
-                Past it a deposit is refused, as Airhop and bitchat-ios
-                refuse one, and the depositor keeps carrying it. Two lets a
-                sender's two queued messages both in, as at an Airhop phone.
+                Past it a deposit is refused, as Airhop refuses one, and
+                the depositor keeps carrying it. Two lets a sender's two
+                queued messages both in, as at an Airhop phone.
         config AH_MAIL_FLASH_KIB_PER_HOUR
             int "KiB the mailbox may write to flash in an hour"
             range 16 4096

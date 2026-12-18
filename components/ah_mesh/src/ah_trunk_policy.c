@@ -20,7 +20,7 @@
 #define BUCKET_CAPACITY 4000u
 #define BUCKET_REFILL_MS 15000
 // Receivers verify a message against the author's announce; one older than
-// this on the far side may have aged out of a bitchat-ios registry.
+// this on the far side may have aged out of a phone's registry.
 #define ANNOUNCE_FRESH_FOR_MESSAGES_MS 45000
 
 void ah_trunk_policy_init(ah_trunk_policy_t *p, uint32_t announce_interval_ms)

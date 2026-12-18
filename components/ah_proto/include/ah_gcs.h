@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The Golomb-Coded Set a REQUEST_SYNC carries (PROTOCOLS section 5),
-// byte-exact with bitchat-ios GCSFilter: hashing a packet ID to a bucket,
-// building a filter, and reading one back.
+// The Golomb-Coded Set a REQUEST_SYNC carries (PROTOCOLS section 5), byte-exact
+// with the phones' filter: hashing a packet ID to a bucket, building a filter,
+// and reading one back.
 #pragma once
 
 #include <stdbool.h>
@@ -38,9 +38,8 @@ typedef struct {
 } ah_gcs_built_t;
 
 // Build a filter over hashes given newest first, trimming the oldest 10% at a
-// time until it fits `cap` bytes, M fixed from the starting count as
-// bitchat-ios fixes it (GCSFilter.buildFilter). `scratch` holds `count`
-// values. False only when `cap` is 0; a filter that fits no hash at all comes
-// back empty, with `included` 0.
+// time until it fits `cap` bytes, M fixed from the starting count as the phones
+// fix it. `scratch` holds `count` values. False only when `cap` is 0; a filter
+// that fits no hash at all comes back empty, with `included` 0.
 bool ah_gcs_build(const uint64_t *hashes, size_t count, uint8_t *out, size_t cap, uint32_t *scratch,
                   ah_gcs_built_t *built);

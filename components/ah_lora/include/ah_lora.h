@@ -3,7 +3,7 @@
 
 // The LoRa transport: the SX1262 and the trunk link layer on a task of their
 // own. Each trunk neighbor is a link to the mesh, named by a handle; the mesh
-// writes whole bitchat packets to it and gets whole packets back.
+// writes whole mesh packets to it and gets whole packets back.
 //
 // The LoRa task owns the radio and the trunk. The events (ah_lora_events_t)
 // run on that task and must only enqueue. ah_lora_send, ah_lora_set_bound,

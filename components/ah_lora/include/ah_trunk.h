@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The LoRa trunk's link layer: carries whole bitchat packets between nodes in
+// The LoRa trunk's link layer: carries whole mesh packets between nodes in
 // trunk frames (ah_trunk_frame), authenticated between each pair of nodes
 // (ah_trunk_auth).
 //
@@ -63,7 +63,7 @@ typedef struct {
     // listen before talking. Returns false when the radio cannot take a frame
     // now, and the trunk offers it again.
     bool (*transmit)(void *ctx, const uint8_t *frame, size_t len, int8_t power_dbm, bool answer);
-    // A whole bitchat packet arrived from the neighbor in table slot `slot`.
+    // A whole mesh packet arrived from the neighbor in table slot `slot`.
     void (*deliver)(void *ctx, int slot, const uint8_t node[AH_TRUNK_NODE_LEN], const uint8_t *packet, size_t len);
     // The neighbor in `slot` was heard for the first time, or is gone (the slot is free after a down).
     void (*neighbor)(void *ctx, int slot, const uint8_t node[AH_TRUNK_NODE_LEN], bool up);

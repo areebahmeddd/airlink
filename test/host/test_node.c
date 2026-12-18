@@ -177,7 +177,7 @@ static void test_relays_announce_and_message_byte_for_byte(void)
     node_with_two(&a, &b, &la, &lb);
     ah_frame_t f;
     // Alice's announce reached Bob through the node, one hop down: a relay
-    // never forwards an announce at TTL 7, or bitchat-ios binds the wrong link.
+    // never forwards an announce at TTL 7, or a phone binds the wrong link.
     TEST_ASSERT_NOT_NULL(last_of(&w->peers[b], AH_TYPE_ANNOUNCE, w->peers[a].id.peer_id, &f, NULL));
     TEST_ASSERT_EQUAL(6, f.ttl);
 
@@ -275,7 +275,7 @@ static void test_leave_is_relayed_and_acted_on_only_when_verified(void)
 }
 
 // A v2 directed frame with a source route spliced in after the recipient, as
-// a bitchat client that plans routes would send it.
+// a phone that plans routes would send it.
 static size_t routed_frame(int from, const uint8_t recipient[8], const uint8_t *hops, uint8_t count, uint8_t *out,
                            size_t cap)
 {
@@ -2537,7 +2537,7 @@ static void test_dm_to_the_node_gets_a_receipt_and_a_reply_every_10_minutes(void
     sim_run(w, 1000);
     uint8_t node_id[8];
     TEST_ASSERT_TRUE(node_id_seen_by(a, node_id));
-    // Alice initiates, as bitchat-ios does to message someone.
+    // Alice initiates, as a phone does to message someone.
     ah_noise_handshake_t hs;
     uint8_t seed[32];
     ah_random(seed, sizeof(seed));
@@ -3248,7 +3248,7 @@ static void test_a_sync_request_past_the_rate_costs_no_signature_check(void)
 }
 
 // A v1 broadcast carrying a raw DEFLATE stream that declares `size` bytes, as
-// bitchat-ios sends a compressed message, signed by the peer.
+// a phone sends a compressed message, signed by the peer.
 static size_t compressed_message(int peer, uint64_t ts_ms, const uint8_t *stream, size_t stream_len, uint16_t size,
                                  uint8_t *out)
 {

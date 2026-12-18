@@ -24,7 +24,7 @@
 // Scratch big enough for any control payload decoded in place, and for a
 // signing preimage of a full BLE frame plus its padding.
 #define AH_SCRATCH_LEN (AH_CAP_CONTROL + AH_PAD_MAX + 64u)
-// bitchat-ios answers this many pings per link in AH_PING_WINDOW_MS.
+// The phones answer this many pings per link in AH_PING_WINDOW_MS.
 #define AH_PINGS_PER_WINDOW 5u
 #define AH_PING_WINDOW_MS 10000
 // Live streams whose first packet verified, remembered at once.

@@ -134,8 +134,8 @@ ah_deposit_t ah_courier_deposit(ah_courier_t *c, const uint8_t *payload, size_t 
     }
     const uint64_t who = ah_peer_key(depositor);
     if (held_by(c, who) >= c->per_depositor) {
-        // Refused, as Airhop and bitchat-ios refuse: recycling its own oldest
-        // would drop mail its sender counts as carried.
+        // Refused, as Airhop refuses: recycling its own oldest would drop mail
+        // its sender counts as carried.
         c->refused++;
         return AH_DEPOSIT_FULL;
     }

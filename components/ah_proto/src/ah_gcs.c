@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// Golomb-Coded Set encoding and decoding, bit for bit as bitchat-ios writes them.
+// Golomb-Coded Set encoding and decoding, bit for bit as the phones write them.
 #include "ah_gcs.h"
 
 #include "ah_bytes.h"

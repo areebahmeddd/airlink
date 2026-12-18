@@ -6,14 +6,14 @@ The protocol core is plain C with no ESP-IDF dependency, so most of the firmware
 
 Each runs in the tools image (`scripts/docker.sh '<command>'`); `scripts/check.sh`, run from the host, runs all of them but coverage, as CI does.
 
-| Check                      | Command                                                                                                | What it covers                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests and simulations | `cmake -S test/host -B build-host -G Ninja && cmake --build build-host && ctest --test-dir build-host` | Every rule in [PROTOCOL.md](PROTOCOL.md), the LoRa trunk between simulated radios, multi-node meshes of simulated phones and nodes, under ASan and UBSan             |
-| Spec vectors               | `python3 tools/vectors/gen_spec_vectors.py test/vectors/spec-vectors.json`                             | Packets and DEFLATE streams written from Airhop's PROTOCOLS.md and RFC 1951 alone, sharing no code with the firmware; bitchat-ios's recorded vectors sit beside them |
-| Fuzzing                    | `scripts/fuzz-smoke.sh` (`FUZZ_SECONDS=3600` before a release)                                         | libFuzzer over the frame codec, every payload parser, Noise reads, a GCS round trip, the node's receive path and the trunk                                           |
-| Static analysis            | `scripts/static-analysis.sh`                                                                           | clang-tidy's analyzer, bug-prone and CERT C checks over the core; cppcheck over every component and `main/`                                                          |
-| Coverage                   | `scripts/coverage.sh`                                                                                  | Line and branch coverage of the core by the host tests                                                                                                               |
-| Size gate                  | `scripts/size-gate.sh <board>` after a dev build                                                       | Image and static RAM against `test/size-baseline.json`                                                                                                               |
+| Check                      | Command                                                                                                | What it covers                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests and simulations | `cmake -S test/host -B build-host -G Ninja && cmake --build build-host && ctest --test-dir build-host` | Every rule in [PROTOCOL.md](PROTOCOL.md), the LoRa trunk between simulated radios, multi-node meshes of simulated phones and nodes, under ASan and UBSan |
+| Spec vectors               | `python3 tools/vectors/gen_spec_vectors.py test/vectors/spec-vectors.json`                             | Packets and DEFLATE streams written from Airhop's PROTOCOLS.md and RFC 1951 alone, sharing no code with the firmware; recorded packets sit beside them   |
+| Fuzzing                    | `scripts/fuzz-smoke.sh` (`FUZZ_SECONDS=3600` before a release)                                         | libFuzzer over the frame codec, every payload parser, Noise reads, a GCS round trip, the node's receive path and the trunk                               |
+| Static analysis            | `scripts/static-analysis.sh`                                                                           | clang-tidy's analyzer, bug-prone and CERT C checks over the core; cppcheck over every component and `main/`                                              |
+| Coverage                   | `scripts/coverage.sh`                                                                                  | Line and branch coverage of the core by the host tests                                                                                                   |
+| Size gate                  | `scripts/size-gate.sh <board>` after a dev build                                                       | Image and static RAM against `test/size-baseline.json`                                                                                                   |
 
 CI adds CodeQL over the host-built C, the Python tools and the workflows, and OpenSSF Scorecard over the repository's practices.
 
@@ -36,7 +36,7 @@ Scenarios S1 to S17 confirm the protocol with real boards and real phones, each 
 
 - Three tier-1 boards of one kind (Heltec V4, V4-R8 or V3; read the V4's chip marking, ESP32-S3R2 or ESP32-S3R8, and build the matching image), with antennas for the region's band: S4 uses two, and S13's LoRa tests three.
 - Two tier-2 boards (ESP32-C6-DevKitC-1 or XIAO ESP32-C6).
-- Four phones: Airhop on iOS, Airhop on Android, bitchat-ios, bitchat-android. Record each app's version.
+- Four phones running Airhop, two on iOS and two on Android. Record each app's version.
 - A computer with ESP-IDF v6.1.1 (or the tools image), a serial terminal at 115200 baud, and USB cables.
 - For S16: a power profiler (a Nordic PPK2 or similar) in series with the battery.
 - For S8 and S14 (optional, recommended): a Bluetooth LE sniffer (an nRF52840 dongle with nRF Sniffer for Bluetooth LE in Wireshark) to count packets on the air.
@@ -47,7 +47,7 @@ Most scenarios need the node to be the only path between two phones. Bluetooth r
 
 - Put the phones in two rooms with at least two walls, or two floors, between them, or 150 m apart outdoors, with the node where both reach it.
 - **Check isolation before every session:** with the node powered off, both phones open on the same channel for two minutes. Neither may list the other. If one does, move them farther apart.
-- Turn off Wi-Fi and mobile data on the phones (Airhop and bitchat can reach each other over the internet through Nostr), and Wi-Fi Aware and LAN in Airhop's settings.
+- Turn off Wi-Fi and mobile data on the phones (the phones can reach each other over the internet through Nostr), and Wi-Fi Aware and LAN in Airhop's settings.
 
 ### Preparing the Boards
 
@@ -79,9 +79,9 @@ Record each board's `status`: firmware version, board, peer ID, region. Keep the
 
 Pass: mutual discovery within one announce interval plus 5 s (about 35 s); the node shown as equipment; public message under 2 s; DM handshake and first message under 5 s; receipts return.
 
-#### S2 and S3. Airhop with bitchat-ios, and with bitchat-android, Through the Node
+#### S2 and S3. Two iPhones, Then Two Android Phones, Through the Node
 
-As S1 with one Airhop phone and one bitchat phone. Add: send a location-channel message (Airhop's `0x51`) from Airhop; bitchat cannot show it, but a second Airhop phone placed with the bitchat phone must receive it unchanged.
+As S1 with both phones on iOS for S2 and both on Android for S3, since each pairing takes its own BLE path. Add: send a location-channel message (`0x51`) each way.
 
 Pass: public messages and DMs both ways; `0x51` relayed through unchanged.
 
@@ -164,7 +164,7 @@ Pass: nothing time-checked originated until synced; the first announce accepted 
 - One packet to several neighbors: three tier-1 boards in mutual range, a phone at one posting a public message every minute for ten minutes. On the posting node each message is one transfer to both neighbors: its `frames sent` in `status` grows by a message's pieces once, not once per neighbor, and `delivered` by two; both neighbors deliver every message, and a capture shows their answers one after the other, never overlapping.
 - Forgery and rejoin on LoRa: a test tool on a third board sending frames under a neighbor's ID tagged under a pair key of its own (ignored), and beacons whose key does not name their ID (`bad` on the `lora transfers` line grows), for two minutes while the neighbors trade traffic: no transfer ends early or is delivered from it. Then `reboot` one of two nodes in the middle of traffic: within 45 s (a first beacon up to 12 s after boot, then a reply up to 30 s after it) both hold the key again (`from unknown nodes` stops growing), and neither holds the other down.
 - Answers under load: three tier-1 boards in mutual range, each with a phone posting text every few seconds, for ten minutes. Compare each node's `frame in` log against what its neighbors sent it: with no loss on the bench, pieces arriving twice mean an answer came after the sender's feedback wait, because the receiver was holding its own frame in channel check or backoff. Record the share; above about 5 %, an answer should preempt a frame not yet on air.
-- A phone forced to a 23-byte MTU (a test app, or an old Android): nothing crosses either way, since no bitchat frame or fragment fits 20 bytes (a fragment needs at least 101), as with any bitchat client; the node holds the slot until 45 s of silence drops it. Record that the node stays up and frees the slot.
+- A phone forced to a 23-byte MTU (a test app, or an old Android): nothing crosses either way, since no frame or fragment fits 20 bytes (a fragment needs at least 101), as with any phone; the node holds the slot until 45 s of silence drops it. Record that the node stays up and frees the slot.
 - One slow phone among fast ones: a phone holding a long connection interval or no LE Data Length Extension beside three that stream live video. NimBLE's host send buffers (`BT_NIMBLE_MSYS_1`, about four full frames on the S3) are shared by every link: record `tx`, `events dropped` and the other phones' latency, and whether a node dial still forms. If the slow link throttles the rest, raise `BT_NIMBLE_MSYS_1_BLOCK_COUNT` and measure again.
 - Each board's own parts from a full power removal: the Heltec V4-R8's OLED lights (Vext on GPIO40, taken to be active low like the V4's), the T-Beam Supreme's display lights (ALDO1, at 0x3C or, on some revisions, 0x3D), and a scratch build printing `uxTaskGetStackHighWaterMark` for the mesh, lora, NimBLE host, display and console tasks after S11's load shows each keeps at least 1 KiB.
 - A malformed-frame flood from a test tool, and 30 % LoRa loss (an attenuator, or the far board half-shielded).
@@ -204,7 +204,7 @@ Pass: average current per state documented; one configuration fits the solar bud
 
 A tier-1 board provisioned `us`, the antenna port cabled through an attenuator to a spectrum analyzer, sending all it can (a phone posting every second, the far node in reach). At the power `status` reports, measure the 6 dB bandwidth and the power spectral density in 3 kHz, once with KDB 558074's peak method (PKPSD: 3 kHz resolution, peak detector, max hold) and once with an average method (AVGPSD: RMS detector, trace averaging over at least 100 sweeps).
 
-Pass: a 6 dB bandwidth of at least 500 kHz, and the average density at most 8 dBm in 3 kHz, with the margin recorded. Record the peak reading as well: if it is over 8 dBm, the profile's compliance rests on the average method ([LORA.md](LORA.md), "What Cannot Comply"), and an `anz` board's radiated density against 14 dBm in 3 kHz needs the same two readings.
+Pass: a 6 dB bandwidth of at least 500 kHz, and the average density at most 8 dBm in 3 kHz, with the margin recorded. Record the peak reading as well: if it is over 8 dBm, the profile's compliance rests on the average method ([LORA.md](LORA.md), "What Cannot Comply, or Has Not Been Checked"), and an `anz` board's radiated density against 14 dBm in 3 kHz needs the same two readings.
 
 ### Coded PHY
 

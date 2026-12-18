@@ -7,8 +7,7 @@
 
 #include <string.h>
 
-// bitchat-ios TransportConfig: bleFragmentRelayTtlCap(Dense), and the
-// RelayController broadcast clamps by degree.
+// The phones' fragment relay TTL cap, and their broadcast clamps by degree.
 #define STREAM_TTL_CAP 7u
 #define STREAM_TTL_CAP_DENSE 5u
 #define BROADCAST_TTL_CAP_MID 6u
@@ -29,7 +28,7 @@ static bool is_stream(uint8_t type)
     return type == AH_TYPE_FRAGMENT || ah_is_live(type);
 }
 
-// bitchat-ios BLEReceivePipeline's isDirectedEncrypted set.
+// The types the phones treat as directed and encrypted.
 static bool is_directed_type(uint8_t type)
 {
     switch (type) {

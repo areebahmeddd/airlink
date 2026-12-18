@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// Board post TLV parsing and checks, as bitchat-ios makes them.
+// Board post TLV parsing and checks, as the phones make them.
 #include "ah_board_post.h"
 
 #include <string.h>

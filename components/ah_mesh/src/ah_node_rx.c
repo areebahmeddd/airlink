@@ -8,10 +8,10 @@
 //   3. Packet ID, a compressed payload charged what it inflated to; a
 //      duplicate is dropped before any signature check, so a packet heard
 //      from several neighbors costs one.
-//   4. The pre-relay checks bitchat-ios applies to LEAVE, FILE_TRANSFER,
-//      BOARD_POST and live voice, and Airhop to live video. A failure is
-//      dropped before its ID is recorded, so a forgery arriving first cannot
-//      shadow the genuine packet.
+//   4. The pre-relay checks the phones apply to LEAVE, FILE_TRANSFER,
+//      BOARD_POST, live voice and live video. A failure is dropped before
+//      its ID is recorded, so a forgery arriving first cannot shadow the
+//      genuine packet.
 //   5. Record the ID, schedule the relay, then handle it locally if it is
 //      inside the freshness window.
 //
@@ -368,9 +368,8 @@ static void on_announce(ah_node_t *n, uint16_t link, const ah_frame_t *f, const 
 }
 
 // A public message is kept once it verifies against its author's announced key.
-// A group message is sealed to its group, so nobody outside it can check one,
-// bitchat-ios included; a board post's author signature was checked before
-// the relay decision.
+// A group message is sealed to its group, so nobody outside it can check one; a
+// board post's author signature was checked before the relay decision.
 static ah_verify_t check_public(ah_node_t *n, const ah_frame_t *f, int64_t now_ms)
 {
     if (f->type == AH_TYPE_GROUP_MESSAGE || f->type == AH_TYPE_BOARD_POST) {
@@ -463,7 +462,7 @@ static void on_leave(ah_node_t *n, const ah_frame_t *f)
 
 static void on_ping(ah_node_t *n, uint16_t link, const ah_frame_t *f, int64_t now_ms)
 {
-    // bitchat-ios answers a few pings per window per ingress link, and only
+    // The phones answer a few pings per window per ingress link, and only
     // one addressed to it exactly.
     ah_link_extra_t *x = &n->extra[link];
     size_t len = 0;
@@ -489,7 +488,7 @@ static void on_ping(ah_node_t *n, uint16_t link, const ah_frame_t *f, int64_t no
         .payload = pong,
         .payload_len = sizeof(pong),
     };
-    // Unsigned, as bitchat leaves pings and pongs: the echoed nonce binds it.
+    // Unsigned, as the phones leave pings and pongs: the echoed nonce binds it.
     ah_node_originate(n, &fields, false, AH_LINK_NONE, now_ms, 0);
 }
 

@@ -129,7 +129,7 @@ void ah_noise_handshake_init(ah_noise_handshake_t *hs, bool initiator, const uin
     hs->initiator = initiator;
     memcpy(hs->ss.h, s_protocol_name, AH_SHA256_LEN);
     memcpy(hs->ss.ck, hs->ss.h, AH_SHA256_LEN);
-    // The prologue is empty on every mesh session, as bitchat sends it.
+    // The prologue is empty on every mesh session, as the phones send it.
     mix_hash(&hs->ss, hs->ss.h, 0);
     memcpy(hs->s_secret, static_secret, AH_KEY_LEN);
     memcpy(hs->s_public, static_public, AH_KEY_LEN);
@@ -294,8 +294,8 @@ static void window_set(ah_noise_receiver_t *r, uint64_t offset)
 }
 
 // Bit o records nonce highest - o, so a newer highest ages every offset by
-// `shift`: a left shift within each byte with a carry from the byte below.
-// bitchat-ios and bitchat-android shift right, which forgets recent nonces.
+// `shift`: a left shift within each byte with a carry from the byte below. A
+// right shift would forget recent nonces.
 static void window_advance(ah_noise_receiver_t *r, uint64_t shift)
 {
     const size_t bytes = sizeof(r->window);

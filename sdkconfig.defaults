@@ -27,7 +27,7 @@ CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 CONFIG_PM_ENABLE=y
 
 # Bluetooth: NimBLE, whose defaults already turn on all four roles and both
-# GATT sides and persist nothing (bitchat never pairs or bonds).
+# GATT sides and persist nothing (the phones never pair or bond).
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=6

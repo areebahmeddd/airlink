@@ -20,17 +20,16 @@ typedef struct {
     uint64_t expiry_ms;
     const uint8_t *ciphertext;
     size_t ciphertext_len;
-    uint8_t copies; // clamped to 1..8 as bitchat-ios clamps it
+    uint8_t copies; // clamped to 1..8 as the phones clamp it
     bool has_prekey_id;
     uint32_t prekey_id;
 } ah_envelope_t;
 
 // Decode as Airhop's courier store does: unknown tags skipped, a known tag of
-// the wrong length refuses the envelope, and 1 or 2 trailing bytes are
-// ignored, where bitchat-ios would refuse them.
+// the wrong length refuses the envelope, and 1 or 2 trailing bytes are ignored.
 bool ah_envelope_decode(const uint8_t *payload, size_t len, ah_envelope_t *out);
 
-// Encode byte-exact with bitchat-ios CourierEnvelope.encode, in its order.
+// Encode byte-exact with the phones' envelopes, in their field order.
 // Returns bytes written, or 0 when it does not fit or the ciphertext is empty
 // or over 16 KiB.
 size_t ah_envelope_encode(const ah_envelope_t *env, uint8_t *out, size_t cap);

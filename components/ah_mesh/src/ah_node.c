@@ -10,16 +10,16 @@
 #include "ah_crypto.h"
 #include "ah_node_priv.h"
 
-// bitchat-ios BLEMaintenancePolicy: 15 s +/- 4 s with fewer than six links,
+// The phones' announce cadence: 15 s +/- 4 s with fewer than six links,
 // 30 s +/- 8 s at six or more.
 #define ANNOUNCE_SPARSE_MS 15000u
 #define ANNOUNCE_SPARSE_JITTER_MS 4000u
 #define ANNOUNCE_DENSE_MS 30000u
 #define ANNOUNCE_DENSE_JITTER_MS 8000u
-// A new link gets our announce this soon after it opens (bitchat-ios: 0.05 s
-// as central, 0.4 s as peripheral). Until the clock allows one, or while the
-// link is too small to carry it (no MTU exchange yet), it is asked for again
-// this often.
+// A new link gets our announce this soon after it opens (the phones: 0.05 s as
+// central, 0.4 s as peripheral). Until the clock allows one, or while the link
+// is too small to carry it (no MTU exchange yet), it is asked for again this
+// often.
 #define ANNOUNCE_ON_LINK_MS 300
 #define ANNOUNCE_RETRY_MS 2000
 #define MAINTENANCE_MS 1000

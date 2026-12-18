@@ -30,7 +30,10 @@ The workflow does not check whose Secure Boot key signed a bootloader, and a fre
 
 ## What a Release Image Does to a Chip, Once
 
-The release profile (`config/profile.release`) turns on what Espressif recommends for production. On the first boot of a release image, the bootloader burns these eFuses (the app's startup burns secure download mode, and the anti-rollback floor rises when an image is marked kept), and `lock yes` burns the last. The table lists the principal ones; ESP-IDF's Security Guide for the chip lists every bit, and `espefuse summary` shows a board's state. **Every one is permanent:** a board that has booted a release image cannot go back to development images, and runs only images signed with the same Secure Boot key.
+The release profile (`config/profile.release`) turns on what Espressif recommends for production. On the first boot of a release image, the bootloader burns these eFuses (the app's startup burns secure download mode, and the anti-rollback floor rises when an image is marked kept), and `lock yes` burns the last. The table lists the principal ones; ESP-IDF's Security Guide for the chip lists every bit, and `espefuse summary` shows a board's state.
+
+> [!CAUTION]
+> Every one is permanent: a board that has booted a release image cannot go back to development images, and runs only images signed with the same Secure Boot key.
 
 | Step                           | eFuses                                                                                                           | Effect                                                                              |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -44,7 +47,10 @@ The release profile (`config/profile.release`) turns on what Espressif recommend
 
 Raise `CONFIG_BOOTLOADER_APP_SECURE_VERSION` only in a release meant to retire every older image, and say so in its changelog entry.
 
-A release board cannot be flashed over USB: its serial loader writes flash only as plaintext, which flash encryption then reads as noise. It takes updates over the air alone. Keep it powered through its first boot, which encrypts the flash in place and can take a minute; cutting power during it corrupts the flash.
+A release board cannot be flashed over USB: its serial loader writes flash only as plaintext, which flash encryption then reads as noise. It takes updates over the air alone.
+
+> [!WARNING]
+> Keep it powered through its first boot, which encrypts the flash in place and can take a minute; cutting power during it corrupts the flash.
 
 ### Until the Lock
 

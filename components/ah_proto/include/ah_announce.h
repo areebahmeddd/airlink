@@ -20,13 +20,13 @@ typedef struct {
     uint8_t relay_flags;       // TLV 0xB1; 0 when absent
 } ah_announce_t;
 
-// Decode as bitchat-ios AnnouncementPacket.decode does: unknown TLVs skipped
-// (the neighbor list and capabilities among them), a length running past the
-// end refuses the whole announce, one trailing byte is ignored, and the
-// nickname, Noise key and signing key are required. Two differences: both
-// keys must be exactly 32 bytes, since they are used as keys here and not
-// only displayed; and the nickname's bytes are not checked for UTF-8, since
-// Airhop decodes a nickname leniently too and the node only displays it.
+// Decode as the phones do: unknown TLVs skipped (the neighbor list and
+// capabilities among them), a length running past the end refuses the whole
+// announce, one trailing byte is ignored, and the nickname, Noise key and
+// signing key are required. Two differences: both keys must be exactly 32
+// bytes, since they are used as keys here and not only displayed; and the
+// nickname's bytes are not checked for UTF-8, since Airhop decodes a nickname
+// leniently too and the node only displays it.
 bool ah_announce_decode(const uint8_t *payload, size_t len, ah_announce_t *out);
 
 // Whether `sender` is SHA-256(noise_key)[0:8], the binding every announce must

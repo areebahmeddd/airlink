@@ -11,7 +11,7 @@
 #include "ah_crypto.h"
 
 static_assert(AH_ANNOUNCE_OWN_MAX < AH_COMPRESS_THRESHOLD,
-              "an announce bitchat-ios may compress can fail its signature check there");
+              "an announce bitchat may compress can fail its signature check there");
 
 bool ah_announce_decode(const uint8_t *payload, size_t len, ah_announce_t *out)
 {
