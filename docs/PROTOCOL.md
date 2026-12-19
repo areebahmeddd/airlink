@@ -55,12 +55,13 @@ Tests: `test_forged_board_posts_and_live_packets_never_cross`, `test_a_sync_burs
 
 ## Fragments and Live Media
 
-| Rule                                                                                 | Where               | Test                                                                                                                                                     |
-| ------------------------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fragments forwarded one by one, unchanged; never a reassembled packet                | `ah_node_rx.c`      | `test_fragments_relay_one_by_one`                                                                                                                        |
-| Reassembly for the node's own use only, bounded in slots and bytes, 30 s idle expiry | `ah_reassembly.c`   | `test_reassembly_bounds`                                                                                                                                 |
-| Live voice and video relayed once; a write still queued after 1500 ms dropped        | `ah_links.c`        | `test_live_voice_relays_once_and_never_replays`, `test_link_queue_priority_and_live_deadline`, `test_a_live_frame_still_queued_after_1500_ms_is_dropped` |
-| No live media on the trunk                                                           | `ah_trunk_policy.c` | `test_trunk_carries_text_only`, `test_two_nodes_over_lora_carry_text_only`                                                                               |
+| Rule                                                                                                                     | Where                       | Test                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fragments forwarded one by one, unchanged, only to links they fit; never a reassembled packet                            | `ah_node_rx.c`, `ah_node.c` | `test_fragments_relay_one_by_one`, `test_a_fragment_too_large_for_a_link_is_not_cut_again`                                                               |
+| Reassembly for the node's own use only, bounded in slots and bytes, 30 s idle expiry                                     | `ah_reassembly.c`           | `test_reassembly_bounds`, `test_a_largest_packet_cut_for_the_narrowest_link_reassembles`                                                                 |
+| A rebuilt packet carries the least TTL its pieces arrived with, so an announce rebuilt from relayed pieces binds no link | `ah_reassembly.c`           | `test_reassembly_bounds`, `test_an_announce_rebuilt_from_relayed_pieces_binds_no_link`                                                                   |
+| Live voice and video relayed once; a write still queued after 1500 ms dropped                                            | `ah_links.c`                | `test_live_voice_relays_once_and_never_replays`, `test_link_queue_priority_and_live_deadline`, `test_a_live_frame_still_queued_after_1500_ms_is_dropped` |
+| No live media on the trunk                                                                                               | `ah_trunk_policy.c`         | `test_trunk_carries_text_only`, `test_two_nodes_over_lora_carry_text_only`                                                                               |
 
 ## Announce
 
