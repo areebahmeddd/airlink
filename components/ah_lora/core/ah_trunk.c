@@ -844,9 +844,10 @@ static void send_piece(ah_trunk_t *t, int64_t now_ms)
 }
 
 // A beacon tagged for the neighbors this node tagged a frame for longest ago,
-// as many as one beacon holds. `reply` is one owed to a node that does not know us.
-// Ties break from a slot that moves on each beacon, so with a full table each
-// neighbor in turn is the one left out, never the same two every other beacon.
+// as many as one beacon holds. Ties break from a slot that moves on each
+// beacon, so with a full table each neighbor in turn is the one left out,
+// never the same two every other beacon. `reply` is one owed to a node that
+// does not know us.
 static void send_beacon(ah_trunk_t *t, bool reply, int64_t now_ms)
 {
     uint8_t nodes[AH_TRUNK_TAGS_MAX][AH_TRUNK_NODE_LEN];

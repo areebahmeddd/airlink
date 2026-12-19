@@ -6,9 +6,9 @@
 Three of the JSON files in test/vectors/ are copies of Airhop's fixtures:
 bitchat.json, recorded from bitchat itself; courier-test-vectors-bitchat.json,
 bitchat's own courier vectors; and courier-test-vectors.json, Airhop's golden
-file, checked against Airhop's code.
-The fourth, spec-vectors.json, is written by tools/vectors/gen_spec_vectors.py.
-The host build regenerates the header in its build directory:
+file, checked against Airhop's code. The fourth, spec-vectors.json, is written
+by tools/vectors/gen_spec_vectors.py. The host build regenerates the header in
+its build directory:
 
     python3 tools/vectors/gen_c_vectors.py test/vectors build-host/generated/vectors.h
 """

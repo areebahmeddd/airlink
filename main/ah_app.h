@@ -25,10 +25,11 @@ esp_err_t ah_app_init(void);
 esp_err_t ah_app_start(const ah_settings_t *settings, ah_screen_lora_t lora);
 
 // Posting functions for transports: copy, queue, return. Safe from any task
-// (not from an ISR). A frame is dropped, and counted, once only the slots kept
-// for control events are left; a link coming, going or becoming ready waits
-// up to 50 ms for a slot before it is dropped and counted (a lost Bluetooth
-// one is made good within a second, from the transport's own table).
+// (not from an ISR). A Bluetooth frame is dropped, and counted, once only the
+// slots kept for control events are left. A LoRa frame, already acknowledged
+// to its sender, and a link coming, going or becoming ready wait up to 50 ms
+// for a slot before they are dropped and counted (a lost link event is made
+// good within a second, from the transport's own table).
 // `node` is the node ID a LoRa link is to, NULL for Bluetooth.
 void ah_app_post_link_up(ah_link_kind_t kind, uint32_t handle, uint16_t max_write, const uint8_t *node);
 void ah_app_post_link_down(ah_link_kind_t kind, uint32_t handle);

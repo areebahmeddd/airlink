@@ -221,4 +221,4 @@ enum {
 static_assert(AH_V2_HEADER_LEN == AH_V1_HEADER_LEN + 2, "v2 widens only the length field");
 static_assert(AH_FRAGMENT_HEADER_LEN == 13u, "PROTOCOLS section 3.4: a 13-byte fragment header");
 static_assert(AH_V2_HEADER_LEN + 2 * AH_PEER_ID_LEN + AH_FRAGMENT_HEADER_LEN + 467u == AH_BLE_FRAME_MAX,
-              "PROTOCOLS section 3.4: 467 data bytes per fragment");
+              "PROTOCOLS section 3.4: an uncompressed fragment carries 467 data bytes");

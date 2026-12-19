@@ -52,7 +52,7 @@ Measured on the host from the allocator (`ah_node_create` with each default set)
 
 - **Dedup.** 1024 slots hold 512 IDs per class over the window: a message every 0.6 s for 5 minutes, a video stream for 21 s. Past that a repeat may be forwarded once more; nothing is lost.
 - **Pins.** A departed peer's signing key is kept until 256 more peers have been given up, rather than 1024, so its identity is that much cheaper to flood out of reach before someone else claims it ([PROTOCOL.md](PROTOCOL.md)).
-- **Inflate.** A compressed packet that decodes to more than 4 KiB is refused and counted. One Bluetooth frame holds at most 467 bytes of payload, so that needs better than 8 to 1 compression, which text does not reach.
+- **Inflate.** A compressed packet that decodes to more than 4 KiB is refused and counted. One Bluetooth frame holds at most 490 bytes of payload, so that needs better than 8 to 1 compression, which text does not reach.
 - **Mail.** Envelopes up to about 4 KiB (any text DM), four in all and two from any one depositor; a larger one, or a third, is refused, and its sender carries it itself.
 - **Sync.** A late phone catches up on the last 32 public messages rather than 512.
 

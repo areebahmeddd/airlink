@@ -47,7 +47,7 @@ Most scenarios need the node to be the only path between two phones. Bluetooth r
 
 - Put the phones in two rooms with at least two walls, or two floors, between them, or 150 m apart outdoors, with the node where both reach it.
 - **Check isolation before every session:** with the node powered off, both phones open on the same channel for two minutes. Neither may list the other. If one does, move them farther apart.
-- Turn off Wi-Fi and mobile data on the phones (the phones can reach each other over the internet through Nostr), and Wi-Fi Aware and LAN in Airhop's settings.
+- Turn off Wi-Fi and mobile data on the phones (the phones can reach each other over the internet through Nostr), and Wi-Fi Aware and Local network in Airhop's settings.
 
 ### Preparing the Boards
 
@@ -91,7 +91,7 @@ Pass: public messages and DMs both ways; `0x51` relayed through unchanged.
 2. Watch both consoles for `neighbor ... up` (the trunk link). A board powered on for the first time logs `duty ledger taken as spent`: its first beacon waits up to a minute and its data about seven ([LORA.md](LORA.md), "Across resets"); one powered on again logs `restored from flash`, and one restarted with `reboot` logs `carried over the reset`, and those wait only for what they spent in the hour before. Start step 3 once both trunks have been up seven minutes.
 3. Time from opening the far phone to it seeing the near phone's announce.
 4. Send a public message each way; a DM each way (handshake included).
-5. Send a voice note, a photo and a file from one phone; start a live voice call.
+5. Send a voice note, a photo and a file from one phone; talk over live voice.
 6. `status` on both nodes just before and just after step 5: `trunk refused` must grow by step 5's packets and fragments (it also grows with every announce the presence throttle holds back, about one every 15 s, so compare it against a quiet minute). The frames each node sent over LoRa (`frames sent` in `status`) must not grow by more than steps 3 and 4 explain.
 
 Pass: announce across within 60 s; public message under 10 s; DM handshake and message under 30 s; zero media, file or sync packets on the trunk; `lora transfers` shows no bad frames and no more than a few from unknown nodes, which only the first seconds after a boot account for. Record the distance, terrain, RSSI and SNR (the console logs both for each frame received), and the airtime used.

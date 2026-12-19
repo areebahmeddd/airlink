@@ -441,9 +441,9 @@ static void on_manifest(ah_node_t *n, uint16_t link, const uint8_t *p, size_t le
     }
     // Strictly newer only: never a downgrade, never the same version twice,
     // never one that already failed here. Nothing once an image waits to boot:
-    // the next update slot is then the one it was just written to.
-    // A failed image is held off from its server alone, so a node serving
-    // garbage cannot keep an honest copy of the same release away.
+    // the next update slot is then the one it was just written to. A failed
+    // image is held off from its server alone, so a node serving garbage
+    // cannot keep an honest copy of the same release away.
     const uint8_t *server = ah_node_link_peer(n, link);
     if (server == NULL || s_ota.reboot_at_ms != 0 || m.version < s_ota.running || m.version <= s_ota.refused ||
             (s_ota.active && m.version <= s_ota.rx.version) ||
@@ -485,9 +485,9 @@ static void finish(ah_node_t *n, int64_t now)
         return;
     }
     // esp_ota_end checks the image itself (and its Secure Boot signature
-    // when enabled) before it can be made bootable.
-    // The manifest's version is what every later downgrade check trusts, so
-    // the image must carry the same one.
+    // when enabled) before it can be made bootable. The manifest's version is
+    // what every later downgrade check trusts, so the image must carry the
+    // same one.
     esp_app_desc_t desc;
     if (esp_ota_end(s_ota.handle) != ESP_OK || esp_ota_get_partition_description(s_ota.part, &desc) != ESP_OK ||
             parse_version(desc.version) != s_ota.rx.version || esp_ota_set_boot_partition(s_ota.part) != ESP_OK) {

@@ -10,6 +10,11 @@
 // 30 s idle, and a full table gives up the slot idle longest: a transfer
 // survives a crowd of new streams only while its pieces keep arriving faster
 // than the crowd fills the table, and with one slot, any new stream ends it.
+//
+// The rebuilt packet carries the least TTL its pieces arrived with: relays
+// spend the pieces' TTL, never the inner packet's, so a phone's announce
+// rebuilt from pieces another device relayed reads as relayed, not as one
+// sent over the link it came in on.
 #pragma once
 
 #include <stdbool.h>
@@ -19,7 +24,9 @@
 #include "ah_fragment.h"
 
 #define AH_REASSEMBLY_IDLE_MS 30000
-#define AH_REASSEMBLY_MAX_PIECES 128u
+// A 64 KiB packet, AH_BIG_SEND_KIB's ceiling, cut for the narrowest link a
+// phone sends fragments down: a 112-byte frame carries 64 bytes of data.
+#define AH_REASSEMBLY_MAX_PIECES 1024u
 
 typedef struct {
     bool in_use;
@@ -31,6 +38,7 @@ typedef struct {
     uint16_t chunk;      // data bytes in every piece but the last, learned from the first non-final one
     uint16_t link;       // link of the first piece
     bool one_link;       // every piece so far came over that link
+    uint8_t ttl;         // the least TTL a piece arrived with
     int64_t touched_ms;
     int64_t first_ms;    // when the first piece arrived
     uint32_t have[AH_REASSEMBLY_MAX_PIECES / 32u];
@@ -64,10 +72,11 @@ typedef struct {
     int64_t first_ms;     // when the stream's first piece arrived
 } ah_reassembled_t;
 
-// Add one piece. When it completes the packet, the slot is freed and
-// `out` points at the whole packet until the next call.
+// Add one piece, which arrived over `link` in a frame of TTL `ttl`. When it
+// completes the packet, the slot is freed and `out` points at the whole
+// packet until the next call.
 ah_reasm_result_t ah_reassembly_add(ah_reassembly_t *r, const uint8_t sender[AH_PEER_ID_LEN], const ah_fragment_t *frag,
-                                    uint16_t link, int64_t now_ms, ah_reassembled_t *out);
+                                    uint16_t link, uint8_t ttl, int64_t now_ms, ah_reassembled_t *out);
 
 // Whether `sender`'s stream `stream_id` is being assembled.
 bool ah_reassembly_holds(const ah_reassembly_t *r, const uint8_t sender[AH_PEER_ID_LEN],

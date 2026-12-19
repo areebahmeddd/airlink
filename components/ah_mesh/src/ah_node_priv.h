@@ -180,11 +180,11 @@ uint32_t ah_node_degree(const ah_node_t *n);
 bool ah_node_budget_take(ah_budget_t *b, int64_t now_ms, uint32_t cost, uint32_t limit, int64_t window_ms);
 // Whether the link may spend `cost` of a budget of `full` per second that it
 // shares with the other open links. Each open link is held its share of the
-// second (`full` split evenly, at least 1), or only `floor` of it when it has not asked
-// in the last two seconds; a link draws on what it is held, then on what no
-// link is held. With `reserve_div`, the ask leaves 1/reserve_div of its own
-// share, and of the whole budget, to asks without one. AH_LINK_NONE is held
-// nothing. Spend what was allowed with ah_node_share_spend.
+// second (`full` split evenly, at least 1), or only `floor` of it when it has
+// not asked in the last two seconds; a link draws on what it is held, then on
+// what no link is held. With `reserve_div`, the ask leaves 1/reserve_div of
+// its own share, and of the whole budget, to asks without one. AH_LINK_NONE
+// is held nothing. Spend what was allowed with ah_node_share_spend.
 bool ah_node_share_ask(ah_node_t *n, ah_share_t which, uint16_t link, uint32_t cost, uint32_t full, uint32_t floor,
                        uint32_t reserve_div, int64_t now_ms);
 // Charge what an ask allowed, no more than it asked.
