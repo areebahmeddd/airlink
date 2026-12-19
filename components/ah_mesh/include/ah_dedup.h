@@ -6,8 +6,8 @@
 // Keyed on the protocol packet ID, so one packet is one entry whatever its
 // framing, padding, TTL or route. Slots hold a 32-bit fingerprint and the
 // second it was recorded, eight to a bucket, and each ID may sit in either of
-// two buckets: a lookup reads sixteen slots, nothing is ever allocated, and
-// sized at twice the IDs its window must hold, a set gives up an ID early only
+// two buckets, so a lookup reads sixteen slots and nothing is ever allocated.
+// Sized at twice the IDs its window must hold, a set gives up an ID early only
 // when run past its rate (counted in `evicted_live`, the node's
 // `dedup_evicted`). A false duplicate needs a 32-bit fingerprint collision
 // among sixteen slots, about one lookup in 250 million.

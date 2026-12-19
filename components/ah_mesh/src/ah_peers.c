@@ -85,7 +85,7 @@ ah_peer_learn_t ah_peers_learn(ah_peers_t *peers, const uint8_t peer_id[AH_PEER_
         if (memcmp(p->signing_key, signing_key, AH_KEY_LEN) != 0 || memcmp(p->noise_key, noise_key, AH_KEY_LEN) != 0) {
             return AH_PEER_CONFLICT;
         }
-        // An older announce still counts as presence; the newest keeps the name.
+        // An older announce still counts as presence; only a newer one moves the stamp.
         if (announce_ts_ms > p->announce_ts_ms) {
             p->announce_ts_ms = announce_ts_ms;
         }

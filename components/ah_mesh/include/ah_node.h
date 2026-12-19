@@ -78,7 +78,7 @@ typedef struct {
                         uint8_t prio);
     // Persist a stored envelope (asynchronously is fine).
     void (*mail_put)(void *ctx, uint32_t record, uint64_t depositor, const uint8_t *envelope, size_t len);
-    // Delete a persisted envelope: delivered, expired or evicted.
+    // Delete a persisted envelope: delivered, expired, or not taken back at boot.
     void (*mail_delete)(void *ctx, uint32_t record);
     // Persist the wall clock as a lower bound for the next boot.
     void (*clock_save)(void *ctx, uint64_t wall_ms);

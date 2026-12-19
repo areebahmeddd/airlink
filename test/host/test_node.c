@@ -2664,8 +2664,8 @@ static void test_dm_to_the_node_gets_a_receipt_and_a_reply_every_10_minutes(void
     TEST_ASSERT_TRUE(ah_noise_split(&hs, &tx, &rx, remote));
     sim_run(w, 300);
 
-    // Two DMs at once, one just inside 10 minutes of the reply, one just past:
-    // a reply to the first and the last alone, and a receipt for each.
+    // Two DMs at once, then one just inside 10 minutes of the reply and one
+    // just past: replies to the first and the last alone, and a receipt for each.
     const int64_t waits[4] = {0, 0, 9LL * 60 * 1000, 60000};
     const size_t replies_after[4] = {1, 1, 1, 2};
     size_t receipts = 0;

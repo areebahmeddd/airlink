@@ -424,7 +424,7 @@ static void test_relay_policy_matches_the_phones(void)
     TEST_ASSERT_EQUAL(6, ah_relay_decide(&f, 4, self, true).ttl);
     TEST_ASSERT_EQUAL(5, ah_relay_decide(&f, 4, self, false).ttl);
 
-    // Streams: 7, or 5 when dense, 8 to 25 ms.
+    // Streams: capped at 7, or 5 when dense, with 8 to 25 ms of jitter.
     f = frame_of(buf, sizeof(buf), AH_TYPE_VOICE_FRAME, 7, NULL);
     d = ah_relay_decide(&f, 6, self, false);
     TEST_ASSERT_EQUAL(4, d.ttl);
@@ -604,7 +604,8 @@ static void test_link_queues_share_the_pool_and_let_go_of_stale_frames(void)
 
 // ---- the clock ----
 
-// A sample from a phone, or node, of its own on each link.
+// A sample from the phone or node alone on `link`, the link number standing in
+// for its identity.
 static void vote(ah_clock_t *c, uint32_t link, bool node, uint64_t ts_ms, int64_t at_ms)
 {
     ah_clock_sample(c, link, link, node, ts_ms, at_ms);

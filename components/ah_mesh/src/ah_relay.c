@@ -28,7 +28,7 @@ static bool is_stream(uint8_t type)
     return type == AH_TYPE_FRAGMENT || ah_is_live(type);
 }
 
-// The types the phones treat as directed and encrypted.
+// The types the phones relay as directed traffic when they carry a recipient.
 static bool is_directed_type(uint8_t type)
 {
     switch (type) {

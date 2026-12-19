@@ -463,7 +463,7 @@ static void on_leave(ah_node_t *n, const ah_frame_t *f)
 static void on_ping(ah_node_t *n, uint16_t link, const ah_frame_t *f, int64_t now_ms)
 {
     // The phones answer a few pings per window per ingress link, and only
-    // one addressed to it exactly.
+    // those addressed to them exactly.
     ah_link_extra_t *x = &n->extra[link];
     size_t len = 0;
     uint64_t wall;
@@ -630,7 +630,6 @@ static void handle_local(ah_node_t *n, uint16_t link, const ah_frame_t *f, const
     if (sync_reply || !ah_frame_is_for(f, n->id.peer_id)) {
         return;
     }
-    // Addressed to this node.
     size_t len = 0;
     switch (f->type) {
     case AH_TYPE_NOISE_HANDSHAKE:

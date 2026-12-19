@@ -140,8 +140,8 @@ bool ah_node_share_ask(ah_node_t *n, ah_share_t which, uint16_t link, uint32_t c
     for (uint16_t i = 0; i < n->links.capacity; ++i) {
         open += n->links.links[i].in_use ? 1u : 0u;
     }
-    // At least one a link: a budget smaller than the links open is then
-    // first come among them, but no one link takes more than one.
+    // At least one per link: a budget smaller than the links open then goes
+    // first come among them, and no one link takes more than one.
     const uint32_t even = open > 0 ? full / open : full;
     const uint32_t share = even > 0 ? even : 1u;
     const uint32_t quiet = floor < share ? floor : share;

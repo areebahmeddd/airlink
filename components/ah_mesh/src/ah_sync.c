@@ -123,8 +123,8 @@ bool ah_sync_reply_in_window(uint8_t type, uint64_t ts_ms, uint64_t now_ms)
            : in_sync_window(type, ts_ms, now_ms);
 }
 
-// Only the newest that could ever fit a 400-byte filter are worth hashing
-// (GCSFilter.estimateMaxElements at P = 7).
+// Only the newest that could ever fit a 400-byte filter are worth hashing,
+// by the phones' estimate of a filter's capacity at P = 7.
 #define FILTER_PICK ((AH_GCS_MAX_BYTES * 8u) / (AH_GCS_P + 2u))
 
 // Candidates for our own filter: never more than one filter holds, and

@@ -16,8 +16,7 @@
 #include "ah_node.h"
 
 // The longest nickname the node takes: the core's own bound, which keeps the
-// announce under 100 bytes, where bitchat starts compressing a payload
-// to check its signature (ah_wire.h).
+// announce under AH_COMPRESS_THRESHOLD (ah_wire.h).
 #define AH_SETTINGS_NICKNAME_MAX AH_NICKNAME_MAX
 
 // On a release board the lock also burns DIS_DOWNLOAD_MODE: Secure Download

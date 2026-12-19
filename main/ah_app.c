@@ -68,9 +68,10 @@ typedef struct {
 // good. Silence, not the missing binding, is the test: a node whose clock is
 // unsynced never announces, so its links never bind, yet it relays.
 #define UNBOUND_SILENCE_MS 45000
-// Queue slots a frame never takes, so a link coming, going or becoming ready
-// is never lost to a flood of frames. More of those than this during a stall
-// can still be lost; reconcile_ble and reconcile_lora repair a link one left wrong.
+// Queue slots a Bluetooth frame never takes, so a link coming, going or
+// becoming ready is never lost to a flood of frames. More of those than this
+// during a stall can still be lost; reconcile_ble and reconcile_lora repair a
+// link one left wrong.
 #define CONTROL_RESERVE 4u
 // How long a control event may wait for a slot. Bounded, so a poster that the
 // mesh task itself is waiting on never deadlocks it.

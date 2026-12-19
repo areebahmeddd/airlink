@@ -913,8 +913,8 @@ static void test_answers_and_beacons_keep_a_reserve(void)
     TEST_ASSERT_GREATER_OR_EQUAL(data_share - 2400u, ah_trunk_airtime_used(&s_r[0].trunk, s_now));
     TEST_ASSERT_LESS_OR_EQUAL(data_share, s_r[0].data_ms);
     // It still answers, from the reserve: eight packets from radio 1 need
-    // more answers than the less than one data frame left of the data share
-    // would carry, and all get through while radio 0's own packets wait.
+    // more answers than the data share has left (less than one data frame),
+    // and all get through while radio 0's own packets wait.
     const uint32_t ok_before = s_r[1].trunk.stats.transfers_ok;
     const uint32_t own_before = s_r[0].trunk.stats.transfers_ok;
     uint8_t packet[100];
@@ -1167,9 +1167,9 @@ static uint32_t unbound_spent(const ah_trunk_t *t)
 
 static void test_new_identities_cost_one_announce_each_and_a_quarter_of_the_budget_at_most(void)
 {
-    // India, the tightest data share for its airtime. Any radio can make a
-    // fresh identity and beacon under it: seven or eight an hour, each
-    // costing a piece and five probes, would spend the whole data share.
+    // India, one of the tightest budgets. Any radio can make a fresh
+    // identity and beacon under it: seven or eight an hour, each costing a
+    // piece and five probes, would spend the whole data share.
     meet(AH_LORA_REGION_IN865);
     const uint32_t budget = ah_trunk_budget_ms(&s_r[0].trunk);
     uint8_t announce[183];

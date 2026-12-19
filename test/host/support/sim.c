@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Areeb Ahmed
 // SPDX-License-Identifier: MIT
 
-// The simulated world: a clock, links with their MTUs, phones that sign and
-// verify, and nodes running the real core.
+// The simulated world: a clock, links with their MTUs, phones that sign what
+// they send and record what reaches them, and nodes running the real core.
 #include "sim.h"
 
 #include <stdio.h>
@@ -58,7 +58,7 @@ void sim_init(sim_world_t *w, uint64_t seed)
     memset(w, 0, sizeof(*w));
     ah_test_random_seed(seed);
     memset(s_next_tick, 0, sizeof(s_next_tick));
-    // Simulated wall time starts mid-2026, nothing special about it.
+    // Simulated wall time starts mid-2026; the date itself is arbitrary.
     w->wall_offset_ms = 1780000000000ull;
     w->now_ms = 1000;
 }
