@@ -56,7 +56,7 @@ static bool fits(const ah_reassembly_t *r, const ah_assembly_t *a, uint16_t last
 }
 
 ah_reasm_result_t ah_reassembly_add(ah_reassembly_t *r, const uint8_t sender[AH_PEER_ID_LEN], const ah_fragment_t *frag,
-                                    uint16_t link, int64_t now_ms, ah_reassembled_t *out)
+                                    uint16_t link, uint8_t ttl, int64_t now_ms, ah_reassembled_t *out)
 {
     const bool final_piece = frag->index + 1u == frag->total;
     // An empty piece, or a short one that is not the last, only packs a slot.
@@ -93,6 +93,7 @@ ah_reasm_result_t ah_reassembly_add(ah_reassembly_t *r, const uint8_t sender[AH_
         a->total = frag->total;
         a->link = link;
         a->one_link = true;
+        a->ttl = ttl;
         a->first_ms = now_ms;
     } else if (a->total != frag->total || a->inner_type != frag->inner_type) {
         release(a);
@@ -102,6 +103,9 @@ ah_reasm_result_t ah_reassembly_add(ah_reassembly_t *r, const uint8_t sender[AH_
     a->one_link = a->one_link && a->link == link;
     if (has(a, frag->index)) {
         return AH_REASM_PENDING;
+    }
+    if (ttl < a->ttl) {
+        a->ttl = ttl;
     }
 
     if (final_piece) {
@@ -145,6 +149,9 @@ ah_reasm_result_t ah_reassembly_add(ah_reassembly_t *r, const uint8_t sender[AH_
     }
     out->bytes = a->data;
     out->len = (size_t)(a->total - 1u) * a->chunk + a->last_len;
+    if (out->len > AH_OFF_TTL && a->ttl < a->data[AH_OFF_TTL]) {
+        a->data[AH_OFF_TTL] = a->ttl;
+    }
     out->inner_type = a->inner_type;
     out->one_link = a->one_link;
     out->first_ms = a->first_ms;

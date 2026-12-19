@@ -490,13 +490,19 @@ bool ah_node_big_send(ah_node_t *n, uint16_t link, const uint8_t *frame, size_t 
 // few and the queue and the pool have room for all of them. Otherwise the
 // node's own frame streams through the one big send; a relay is dropped on
 // that link, since in the slot it would hold up the node's mail and sync on
-// every other link and outlive a live frame's deadline.
+// every other link and outlive a live frame's deadline. A fragment is never
+// cut again, since no receiver reassembles a fragment of a fragment: one too
+// large for this link is dropped on it.
 static bool enqueue_cut(ah_node_t *n, uint16_t link, uint16_t buf, ah_prio_t prio, int64_t deadline_ms, uint32_t token,
                         bool relay, int64_t now_ms)
 {
     const ah_frame_buf_t *b = ah_pool_get(&n->links.pool, buf);
     ah_frame_t f;
     if (!ah_frame_parse(b->data, b->len, &f)) {
+        return false;
+    }
+    if (f.type == AH_TYPE_FRAGMENT) {
+        n->links.dropped++;
         return false;
     }
     uint8_t stream_id[AH_FRAGMENT_STREAM_ID_LEN];

@@ -556,7 +556,7 @@ static void on_fragment(ah_node_t *n, uint16_t link, const ah_frame_t *f, bool s
         return;
     }
     ah_reassembled_t whole;
-    if (ah_reassembly_add(&n->reassembly, f->sender, &frag, link, now_ms, &whole) != AH_REASM_DONE) {
+    if (ah_reassembly_add(&n->reassembly, f->sender, &frag, link, f->ttl, now_ms, &whole) != AH_REASM_DONE) {
         return;
     }
     ah_frame_t inner;

@@ -475,32 +475,57 @@ static void test_reassembly_bounds(void)
     ah_reassembled_t out;
     // The last piece first, then the rest: completes in order regardless.
     ah_fragment_t frag = {.stream_id = stream, .index = 2, .total = 3, .inner_type = 2, .data = data, .data_len = 50};
-    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 0, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 7, 0, &out));
     frag.index = 0;
     frag.data_len = 200;
-    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 1, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 5, 1, &out));
     frag.index = 1;
-    TEST_ASSERT_EQUAL(AH_REASM_DONE, ah_reassembly_add(&r, sender, &frag, 1, 2, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_DONE, ah_reassembly_add(&r, sender, &frag, 1, 6, 2, &out));
     TEST_ASSERT_EQUAL(450, out.len);
     TEST_ASSERT_FALSE(out.one_link);
+    // It carries the least TTL its pieces came with, since relays spend theirs.
+    TEST_ASSERT_EQUAL(5, out.bytes[AH_OFF_TTL]);
     // A short non-final piece packs a slot for nothing: refused.
     frag.index = 0;
     frag.data_len = 10;
-    TEST_ASSERT_EQUAL(AH_REASM_REFUSED, ah_reassembly_add(&r, sender, &frag, 0, 3, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_REFUSED, ah_reassembly_add(&r, sender, &frag, 0, 7, 3, &out));
     // Too large for a slot: refused once the chunk size shows it.
     frag.total = 9;
     frag.data_len = 200;
-    TEST_ASSERT_EQUAL(AH_REASM_REFUSED, ah_reassembly_add(&r, sender, &frag, 0, 4, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_REFUSED, ah_reassembly_add(&r, sender, &frag, 0, 7, 4, &out));
     // Idle 30 s: dropped.
     stream[0] = 2;
     frag.total = 2;
-    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 5, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 7, 5, &out));
     const uint32_t evicted = r.evicted;
     ah_reassembly_expire(&r, 31000);
     TEST_ASSERT_EQUAL(evicted + 1u, r.evicted);
     // The stream's other piece now starts over instead of completing it.
     frag.index = 1;
-    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 31001, &out));
+    TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 7, 31001, &out));
+}
+
+static void test_a_largest_packet_cut_for_the_narrowest_link_reassembles(void)
+{
+    static ah_assembly_t slots[1];
+    static uint8_t arena[65536];
+    ah_reassembly_t r;
+    ah_reassembly_init(&r, slots, 1, arena, sizeof(arena));
+    const uint8_t sender[8] = {4};
+    uint8_t stream[8] = {3};
+    uint8_t data[64];
+    memset(data, 0x5A, sizeof(data));
+    ah_reassembled_t out;
+    ah_fragment_t frag = {.stream_id = stream, .total = AH_REASSEMBLY_MAX_PIECES, .inner_type = 2, .data = data,
+                          .data_len = sizeof(data)
+                         };
+    for (uint16_t i = 0; i + 1u < AH_REASSEMBLY_MAX_PIECES; ++i) {
+        frag.index = i;
+        TEST_ASSERT_EQUAL(AH_REASM_PENDING, ah_reassembly_add(&r, sender, &frag, 0, 7, i, &out));
+    }
+    frag.index = AH_REASSEMBLY_MAX_PIECES - 1u;
+    TEST_ASSERT_EQUAL(AH_REASM_DONE, ah_reassembly_add(&r, sender, &frag, 0, 7, 2000, &out));
+    TEST_ASSERT_EQUAL(sizeof(arena), out.len);
 }
 
 // ---- link queues ----
@@ -1390,6 +1415,7 @@ int main(void)
     RUN_TEST(test_live_set_covers_150_s_at_peak_rate);
     RUN_TEST(test_relay_policy_matches_the_phones);
     RUN_TEST(test_reassembly_bounds);
+    RUN_TEST(test_a_largest_packet_cut_for_the_narrowest_link_reassembles);
     RUN_TEST(test_link_queue_priority_and_live_deadline);
     RUN_TEST(test_link_queues_share_the_pool_and_let_go_of_stale_frames);
     RUN_TEST(test_clock_states_and_hostile_claims);

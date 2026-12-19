@@ -540,6 +540,56 @@ static void test_fragments_relay_one_by_one(void)
     TEST_ASSERT_NOT_EQUAL(-1, sim_find(&w->peers[b], AH_TYPE_CHANNEL_MSG, w->peers[a].id.peer_id));
 }
 
+static void test_a_fragment_too_large_for_a_link_is_not_cut_again(void)
+{
+    int a;
+    int b;
+    int la;
+    int lb;
+    const int n = node_with_two(&a, &b, &la, &lb);
+    const int c = sim_add_peer(w, "carol");
+    const int lc = sim_connect_peer(w, n, c, 182);
+    announce(c, lc);
+    sim_run(w, 1000);
+    static uint8_t file[3200];
+    ah_random(file, sizeof(file));
+    static uint8_t parent[4096];
+    const size_t plen = sim_frame(&w->peers[a], AH_TYPE_FILE_TRANSFER, 7, sim_wall(w), NULL, file, sizeof(file), true,
+                                  parent, sizeof(parent));
+    ah_frame_t pf;
+    TEST_ASSERT_TRUE(ah_frame_parse(parent, plen, &pf));
+    ah_fragmenter_t cut;
+    const uint8_t sid[8] = {8, 8, 8, 8, 8, 8, 8, 8};
+    TEST_ASSERT_TRUE(ah_fragmenter_init(&cut, &pf, parent, plen, 512, sid));
+    uint8_t piece[512];
+    size_t pieces = 0;
+    size_t fitting = 0;
+    size_t len;
+    while ((len = ah_fragmenter_next(&cut, piece, sizeof(piece))) > 0) {
+        sim_peer_send(w, a, la, piece, len);
+        sim_run(w, 30);
+        pieces++;
+        fitting += len <= 182u;
+    }
+    sim_run(w, 500);
+    TEST_ASSERT_EQUAL(pieces, sim_count(&w->peers[b], AH_TYPE_FRAGMENT, false));
+    // Carol's narrow link takes exactly the pieces that fit it whole, and
+    // never a piece cut from one.
+    const sim_peer_t *carol = &w->peers[c];
+    size_t to_carol = 0;
+    for (size_t i = 0; i < carol->received; ++i) {
+        ah_frame_t f;
+        ah_fragment_t frag;
+        if (!ah_frame_parse(carol->inbox[i].bytes, carol->inbox[i].len, &f) || f.type != AH_TYPE_FRAGMENT) {
+            continue;
+        }
+        TEST_ASSERT_TRUE(ah_fragment_parse(f.payload, f.payload_len, &frag));
+        TEST_ASSERT_NOT_EQUAL(AH_TYPE_FRAGMENT, frag.inner_type);
+        to_carol += memcmp(frag.stream_id, sid, sizeof(sid)) == 0;
+    }
+    TEST_ASSERT_EQUAL(fitting, to_carol);
+}
+
 static void test_forged_board_posts_and_live_packets_never_cross(void)
 {
     int a;
@@ -862,6 +912,56 @@ static void test_a_replayed_announce_never_takes_a_direct_link(void)
     sim_peer_send(w, b, lb, dm, dm_len);
     sim_run(w, 500);
     TEST_ASSERT_EQUAL(1, sim_count(&w->peers[c], AH_TYPE_NOISE_ENCRYPTED, false));
+}
+
+// Cut for a 128-byte link, so even an announce comes in pieces, each sent at
+// `ttl`.
+static void send_cut(int peer, int link, const uint8_t *frame, size_t len, uint8_t ttl)
+{
+    ah_frame_t pf;
+    TEST_ASSERT_TRUE(ah_frame_parse(frame, len, &pf));
+    uint8_t sid[AH_FRAGMENT_STREAM_ID_LEN];
+    ah_random(sid, sizeof(sid));
+    ah_fragmenter_t cut;
+    TEST_ASSERT_TRUE(ah_fragmenter_init(&cut, &pf, frame, len, 128, sid));
+    TEST_ASSERT_GREATER_THAN(1, cut.total);
+    uint8_t piece[128];
+    size_t plen;
+    while ((plen = ah_fragmenter_next(&cut, piece, sizeof(piece))) > 0) {
+        piece[AH_OFF_TTL] = ttl;
+        sim_peer_send(w, peer, link, piece, plen);
+    }
+}
+
+static void test_an_announce_rebuilt_from_relayed_pieces_binds_no_link(void)
+{
+    int a;
+    int b;
+    int la;
+    int lb;
+    const int n = node_with_two(&a, &b, &la, &lb);
+    const int c = sim_add_peer(w, "carol");
+    const int r = sim_add_peer(w, "relay");
+    const int lr = sim_connect_peer(w, n, r, 512);
+    // Carol cut her announce for a narrow link of her own, and a device that
+    // has not announced itself yet relays the pieces over its link: the
+    // rebuilt announce is a relayed one, so it binds that link to no one.
+    const uint16_t known = ah_node_stats(w->nodes[n])->peers_known;
+    uint8_t frame[256];
+    size_t len = sim_announce(&w->peers[c], sim_wall(w), frame, sizeof(frame));
+    send_cut(r, lr, frame, len, 6);
+    sim_run(w, 500);
+    TEST_ASSERT_EQUAL(known + 1u, ah_node_stats(w->nodes[n])->peers_known);
+    TEST_ASSERT_NULL(ah_node_link_peer(w->nodes[n], w->links[lr].a_link));
+    // Cut the same way over her own link, her next announce binds it.
+    const int lc = sim_connect_peer(w, n, c, 512);
+    sim_run(w, 1000);
+    len = sim_announce(&w->peers[c], sim_wall(w), frame, sizeof(frame));
+    send_cut(c, lc, frame, len, AH_TTL_DEFAULT);
+    sim_run(w, 500);
+    const uint8_t *bound = ah_node_link_peer(w->nodes[n], w->links[lc].a_link);
+    TEST_ASSERT_NOT_NULL(bound);
+    TEST_ASSERT_EQUAL_MEMORY(w->peers[c].id.peer_id, bound, AH_PEER_ID_LEN);
 }
 
 static void test_a_dropped_link_hands_its_peer_to_no_other_link(void)
@@ -3421,6 +3521,7 @@ int main(void)
     RUN_TEST(test_live_voice_relays_once_and_never_replays);
     RUN_TEST(test_a_live_frame_still_queued_after_1500_ms_is_dropped);
     RUN_TEST(test_fragments_relay_one_by_one);
+    RUN_TEST(test_a_fragment_too_large_for_a_link_is_not_cut_again);
     RUN_TEST(test_forged_board_posts_and_live_packets_never_cross);
     RUN_TEST(test_a_stale_packet_is_relayed_but_never_acted_on);
     RUN_TEST(test_fresh_pieces_of_a_stale_packet_are_never_acted_on);
@@ -3430,6 +3531,7 @@ int main(void)
     RUN_TEST(test_one_connection_is_one_peer_and_one_clock_voice);
     RUN_TEST(test_a_crowd_of_identities_never_evicts_a_linked_phone);
     RUN_TEST(test_a_replayed_announce_never_takes_a_direct_link);
+    RUN_TEST(test_an_announce_rebuilt_from_relayed_pieces_binds_no_link);
     RUN_TEST(test_a_dropped_link_hands_its_peer_to_no_other_link);
     RUN_TEST(test_a_peer_given_up_keeps_its_signing_key);
     RUN_TEST(test_nothing_time_checked_before_the_clock_syncs);
