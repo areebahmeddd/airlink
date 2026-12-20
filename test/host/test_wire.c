@@ -718,6 +718,9 @@ static void test_private_messages_round_trip_and_refuse_unknown_tlvs(void)
     // Airhop and bitchat both refuse a TLV of a type they do not know.
     const uint8_t extra[] = {0x00, 2, 'i', 'd', 0x01, 2, 'h', 'i', 0x02, 1, 'x'};
     TEST_ASSERT_FALSE(ah_private_message_decode(extra, sizeof(extra), &m));
+    // ...and an empty message ID.
+    const uint8_t no_id[] = {0x00, 0, 0x01, 2, 'h', 'i'};
+    TEST_ASSERT_FALSE(ah_private_message_decode(no_id, sizeof(no_id), &m));
     uint8_t out[16];
     const size_t n = ah_private_message_encode((const uint8_t *)"id", 2, (const uint8_t *)"hi", 2, out, sizeof(out));
     TEST_ASSERT_EQUAL(1u + sizeof(body), n);

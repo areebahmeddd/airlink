@@ -25,6 +25,10 @@ bool ah_private_message_decode(const uint8_t *body, size_t len, ah_private_messa
             return false;
         }
         if (type == PM_TLV_MESSAGE_ID) {
+            // An empty ID would key the receipt on nothing; bitchat refuses it.
+            if (value_len == 0) {
+                return false;
+            }
             out->message_id = body + off;
             out->message_id_len = value_len;
             have_id = true;
